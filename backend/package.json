@@ -1,0 +1,20 @@
+{
+  "name": "barberflow-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "API do BarberFlow (Node.js + Express + MySQL)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "express": "^4.22.3",
+    "helmet": "^8.3.0",
+    "mysql2": "^3.24.6"
+  }
+}

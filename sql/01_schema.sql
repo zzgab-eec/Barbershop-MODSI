@@ -9,6 +9,7 @@ CREATE DATABASE barberflow
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 USE barberflow;
+SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
 -- utilizador: todas as contas (cliente, barbeiro, gestor, admin).

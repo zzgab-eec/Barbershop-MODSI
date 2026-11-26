@@ -6,6 +6,7 @@
 -- =====================================================================
 
 USE barberflow;
+SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 SET FOREIGN_KEY_CHECKS = 0;
 
 -- Utilizadores: 1 admin, 1 gestor, 3 barbeiros e 13 clientes (1 com conta desativada)
