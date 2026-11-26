@@ -1,5 +1,3 @@
-// Model: barbeiros ativos, com o nome que está na tabela "utilizador".
-
 const pool = require('../config/db');
 
 async function listarAtivos(idBarbearia) {

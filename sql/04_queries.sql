@@ -1,24 +1,7 @@
--- =====================================================================
--- BarberFlow — 04_queries.sql
--- Queries SQL usadas pela aplicação (secção 5.6) e as três transações
--- (secção 5.5), escritas com variáveis para se poderem testar no
--- MySQL Workbench. Na aplicação, cada @variável passa a um parâmetro "?".
--- Correr depois de 01, 02 e 03. Não altera dados de forma permanente:
--- as transações de exemplo terminam em ROLLBACK.
--- =====================================================================
-
 USE barberflow;
 
--- As variáveis (@...) passam a usar a mesma regra de comparação de texto
--- (collation) que as tabelas; sem isto o MySQL 8 dá o erro 1267.
 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- Q1 — Horários livres (UC03, UC07)
--- Inícios possíveis de 15 em 15 minutos dentro do horário do barbeiro,
--- que cabem na duração calculada para aquele cliente e serviço, sem
--- sobrepor marcações nem ausências.
--- ---------------------------------------------------------------------
 SET @barbeiro = 1, @cliente = 6, @servico = 1, @dia = '2026-11-24';
 
 SELECT COALESCE(dc.duracao_min, s.duracao_base_min) INTO @duracao
@@ -56,17 +39,11 @@ WHERE c.inicio > NOW()
                     AND a.inicio < c.fim AND a.fim > c.inicio)
 ORDER BY c.inicio;
 
--- ---------------------------------------------------------------------
--- Q2 — Agenda do dia do barbeiro (UC13)
--- ---------------------------------------------------------------------
 SELECT DATE_FORMAT(inicio, '%H:%i') AS hora, cliente, servico_pt, duracao_min, estado, diario_descricao
 FROM v_agenda_barbeiro
 WHERE id_barbeiro = @barbeiro AND DATE(inicio) = @dia
 ORDER BY inicio;
 
--- ---------------------------------------------------------------------
--- Q3 — Histórico do cliente com a entrada do diário (UC10, UC16)
--- ---------------------------------------------------------------------
 SELECT m.inicio, s.nome_pt AS servico, ub.nome AS barbeiro, m.preco,
        d.descricao, d.observacoes
 FROM marcacao m
@@ -77,28 +54,17 @@ LEFT JOIN diario_atendimento d ON d.id_marcacao = m.id_marcacao
 WHERE m.id_cliente = @cliente AND m.estado = 'concluida'
 ORDER BY m.inicio DESC;
 
--- ---------------------------------------------------------------------
--- Q4 — Receita por mês (UC22)
--- ---------------------------------------------------------------------
 SELECT mes, receita, total_marcacoes, taxa_faltas_pct
 FROM v_estatisticas_mensais
 WHERE id_barbearia = 1
 ORDER BY mes;
 
--- ---------------------------------------------------------------------
--- Q5 — Top 5 serviços (UC22)
--- ---------------------------------------------------------------------
 SELECT nome_pt, total, receita
 FROM v_servicos_populares
 WHERE id_barbearia = 1
 ORDER BY total DESC
 LIMIT 5;
 
--- ---------------------------------------------------------------------
--- Q6 — Pesquisa de marcações com filtros e paginação (UC23)
--- Visualização parcial de tabelas: 20 linhas por página + total.
--- Um filtro a NULL significa "todos".
--- ---------------------------------------------------------------------
 SET @f_barbeiro = NULL, @f_estado = 'falta', @f_de = '2026-10-01', @f_ate = '2026-11-30',
     @pagina = 1, @por_pagina = 20;
 
@@ -124,16 +90,6 @@ PREPARE pesquisa FROM
 EXECUTE pesquisa USING @f_barbeiro, @f_barbeiro, @f_estado, @f_estado, @f_de, @f_ate, @por_pagina, @offset;
 DEALLOCATE PREPARE pesquisa;
 
-
--- =====================================================================
--- TRANSAÇÕES (secção 5.5)
--- =====================================================================
-
--- ---------------------------------------------------------------------
--- T1 — Criar marcação sem sobreposição (UC07)
--- O SELECT ... FOR UPDATE bloqueia as marcações do barbeiro nesse
--- intervalo, por isso dois clientes não conseguem ficar com a mesma hora.
--- ---------------------------------------------------------------------
 SET @barbeiro = 1, @cliente = 6, @servico = 1, @inicio = '2026-11-24 15:00:00';
 
 START TRANSACTION;
@@ -152,18 +108,13 @@ WHERE id_barbeiro = @barbeiro
   AND fim    > @inicio
 FOR UPDATE;
 
--- A aplicação só faz o INSERT se @conflitos = 0; caso contrário, ROLLBACK.
 INSERT INTO marcacao (id_cliente, id_barbeiro, id_servico, inicio, fim, duracao_min, preco)
 SELECT @cliente, @barbeiro, @servico, @inicio, @inicio + INTERVAL @duracao MINUTE, @duracao, @preco
 WHERE @conflitos = 0;
 
 SELECT @conflitos AS conflitos, ROW_COUNT() AS inseridas;
-ROLLBACK;   -- na aplicação: COMMIT quando inseridas = 1
+ROLLBACK;
 
--- ---------------------------------------------------------------------
--- T2 — Concluir atendimento e escrever no diário (UC17 + UC15)
--- Ou ficam as duas alterações, ou nenhuma.
--- ---------------------------------------------------------------------
 SELECT id_marcacao INTO @marcacao
 FROM marcacao WHERE estado = 'confirmada' ORDER BY inicio LIMIT 1;
 
@@ -177,13 +128,8 @@ INSERT INTO diario_atendimento (id_marcacao, descricao, produtos_usados, observa
 VALUES (@marcacao, 'Máquina 2 dos lados, tesoura em cima.', 'Pomada mate', 'Prefere sem risca.');
 
 SELECT estado FROM marcacao WHERE id_marcacao = @marcacao;
-ROLLBACK;   -- na aplicação: COMMIT
+ROLLBACK;
 
--- ---------------------------------------------------------------------
--- T3 — Reagendar marcação (UC08)
--- Verifica o novo horário e move a marcação na mesma transação.
--- A regra das 2 horas de antecedência é validada também aqui.
--- ---------------------------------------------------------------------
 SET @novo_inicio = '2026-11-26 16:00:00';
 
 START TRANSACTION;
@@ -210,4 +156,4 @@ WHERE id_marcacao = @marcacao
   AND @inicio_atual > NOW() + INTERVAL 2 HOUR;
 
 SELECT @conflitos AS conflitos, ROW_COUNT() AS reagendadas;
-ROLLBACK;   -- na aplicação: COMMIT quando reagendadas = 1
+ROLLBACK;

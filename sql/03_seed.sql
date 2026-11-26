@@ -1,15 +1,7 @@
--- =====================================================================
--- BarberFlow — 03_seed.sql
--- Dados de demonstração. Todos os nomes, emails e telefones são inventados.
--- Palavra-passe de todas as contas de teste: BarberFlow2026!
--- Correr depois de 01_schema.sql e 02_views.sql.
--- =====================================================================
-
 USE barberflow;
 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 SET FOREIGN_KEY_CHECKS = 0;
 
--- Utilizadores: 1 admin, 1 gestor, 3 barbeiros e 13 clientes (1 com conta desativada)
 INSERT INTO utilizador (id_utilizador, nome, email, password_hash, google_id, telefone, perfil, idioma, ativo, criado_em) VALUES
   (1, 'Ana Ribeiro', 'admin@barberflow.test', '$2a$10$15OkNy0MyghfH.xe6RoLgecLoOngQYAEzG9mPaq7.HL16nOBLuYRa', NULL, '910000001', 'admin', 'pt', TRUE, '2026-08-20 10:00:00'),
   (2, 'Rui Moreira', 'gestor@barberflow.test', '$2a$10$15OkNy0MyghfH.xe6RoLgecLoOngQYAEzG9mPaq7.HL16nOBLuYRa', NULL, '910000002', 'gestor', 'pt', TRUE, '2026-08-20 10:00:00'),
@@ -30,18 +22,15 @@ INSERT INTO utilizador (id_utilizador, nome, email, password_hash, google_id, te
   (17, 'Rafael Pinto', 'rafael.pinto@exemplo.test', NULL, '109876543210987654321', '920000017', 'cliente', 'pt', TRUE, '2026-08-22 18:30:00'),
   (18, 'Carlos Inativo', 'carlos.inativo@exemplo.test', '$2a$10$15OkNy0MyghfH.xe6RoLgecLoOngQYAEzG9mPaq7.HL16nOBLuYRa', NULL, '920009999', 'cliente', 'pt', FALSE, '2026-08-23 18:30:00');
 
--- Barbearias (a segunda está desativada, para testar o back-office)
 INSERT INTO barbearia (id_barbearia, nome, morada, telefone, hora_abertura, hora_fecho, id_gestor, ativa) VALUES
   (1, 'BarberFlow Demo', 'Rua do Exemplo, 100, 4000-000 Porto', '220000000', '09:00:00', '19:00:00', 2, TRUE),
   (2, 'BarberFlow Gaia (encerrada)', 'Avenida Fictícia, 25, 4400-000 Vila Nova de Gaia', '220000001', '10:00:00', '18:00:00', 2, FALSE);
 
--- Barbeiros
 INSERT INTO barbeiro (id_barbeiro, id_utilizador, id_barbearia, especialidade, foto, ativo) VALUES
   (1, 3, 1, 'Degradês e cortes clássicos', '/img/barbeiros/barbeiro-1.jpg', TRUE),
   (2, 4, 1, 'Barba e toalha quente', '/img/barbeiros/barbeiro-2.jpg', TRUE),
   (3, 5, 1, 'Cortes infantis e tesoura', '/img/barbeiros/barbeiro-3.jpg', TRUE);
 
--- Serviços (nome e descrição em PT e EN)
 INSERT INTO servico (id_servico, id_barbearia, nome_pt, nome_en, descricao_pt, descricao_en, duracao_base_min, preco, ativo) VALUES
   (1, 1, 'Corte', 'Haircut', 'Corte à máquina e tesoura, com lavagem.', 'Clipper and scissor cut, with wash.', 30, 12.0, TRUE),
   (2, 1, 'Corte + Barba', 'Haircut + Beard', 'Corte completo e aparar da barba.', 'Full haircut and beard trim.', 45, 18.0, TRUE),
@@ -50,7 +39,6 @@ INSERT INTO servico (id_servico, id_barbearia, nome_pt, nome_en, descricao_pt, d
   (5, 1, 'Degradê', 'Skin fade', 'Degradê com acabamento à navalha.', 'Fade with razor finish.', 40, 15.0, TRUE),
   (6, 1, 'Sobrancelha', 'Eyebrows', 'Limpeza de sobrancelha.', 'Eyebrow tidy-up.', 10, 4.0, FALSE);
 
--- Horário semanal: manhã 09:00–13:00 e tarde 14:00–19:00
 INSERT INTO horario_barbeiro (id_horario, id_barbeiro, dia_semana, hora_inicio, hora_fim) VALUES
   (1, 1, 2, '09:00:00', '13:00:00'),
   (2, 1, 2, '14:00:00', '19:00:00'),
@@ -83,13 +71,11 @@ INSERT INTO horario_barbeiro (id_horario, id_barbeiro, dia_semana, hora_inicio, 
   (29, 3, 5, '09:00:00', '13:00:00'),
   (30, 3, 5, '14:00:00', '19:00:00');
 
--- Ausências
 INSERT INTO ausencia (id_ausencia, id_barbeiro, inicio, fim, motivo) VALUES
   (1, 2, '2026-10-13 09:00:00', '2026-10-17 19:00:00', 'Férias'),
   (2, 1, '2026-11-25 10:00:00', '2026-11-25 12:00:00', 'Consulta médica'),
   (3, 3, '2026-12-01 00:00:00', '2026-12-01 23:59:00', 'Feriado — Restauração da Independência');
 
--- Durações personalizadas por barbeiro, cliente e serviço
 INSERT INTO duracao_cliente (id_barbeiro, id_cliente, id_servico, duracao_min, atualizado_em) VALUES
   (1, 6, 1, 40, '2026-09-15 12:00:00'),
   (1, 6, 5, 50, '2026-09-15 12:00:00'),
@@ -99,7 +85,6 @@ INSERT INTO duracao_cliente (id_barbeiro, id_cliente, id_servico, duracao_min, a
   (3, 10, 1, 25, '2026-09-15 12:00:00'),
   (3, 16, 2, 55, '2026-09-15 12:00:00');
 
--- Marcações: 920 entre 2026-09-01 e 2026-12-05 (passadas concluídas/faltas/canceladas, futuras confirmadas)
 INSERT INTO marcacao (id_marcacao, id_cliente, id_barbeiro, id_servico, inicio, fim, duracao_min, preco, estado, notas_cliente, criada_em) VALUES
   (1, 14, 1, 4, '2026-09-01 18:00:00', '2026-09-01 18:25:00', 25, '10.00', 'falta', 'Chego 5 minutos atrasado.', '2026-08-30 15:00:00'),
   (2, 13, 1, 1, '2026-09-01 18:30:00', '2026-09-01 19:00:00', 30, '12.00', 'concluida', NULL, '2026-08-30 17:30:00'),
@@ -1022,7 +1007,6 @@ INSERT INTO marcacao (id_marcacao, id_cliente, id_barbeiro, id_servico, inicio, 
   (919, 7, 1, 3, '2026-12-05 12:30:00', '2026-12-05 12:50:00', 20, '8.00', 'confirmada', NULL, '2026-11-25 08:30:00'),
   (920, 16, 2, 5, '2026-12-05 18:15:00', '2026-12-05 18:55:00', 40, '15.00', 'confirmada', NULL, '2026-11-28 12:15:00');
 
--- Diário de atendimento: 445 entradas
 INSERT INTO diario_atendimento (id_registo, id_marcacao, descricao, produtos_usados, observacoes, criado_em) VALUES
   (1, 2, 'Máquina 3 dos lados, 4 dedos em cima.', 'Cera brilho', NULL, '2026-09-01 19:02:00'),
   (2, 3, 'Corte máquina 2 + barba aparada a 3 mm.', NULL, 'Volta daqui a 3 semanas.', '2026-09-01 17:17:00'),
@@ -1470,7 +1454,6 @@ INSERT INTO diario_atendimento (id_registo, id_marcacao, descricao, produtos_usa
   (444, 848, 'Degradê do 0 ao 2, risca lateral.', 'Pomada mate', 'Prefere sem risca.', '2026-11-21 16:57:00'),
   (445, 850, 'Corte tesoura + contorno da barba à navalha.', 'Óleo de barba', 'Pele sensível na nuca.', '2026-11-21 12:47:00');
 
--- Avaliações: 232
 INSERT INTO avaliacao (id_avaliacao, id_marcacao, classificacao, comentario, criada_em) VALUES
   (1, 2, 5, NULL, '2026-09-02 02:00:00'),
   (2, 4, 4, NULL, '2026-09-02 15:50:00'),
@@ -1705,7 +1688,6 @@ INSERT INTO avaliacao (id_avaliacao, id_marcacao, classificacao, comentario, cri
   (231, 845, 5, NULL, '2026-11-22 09:55:00'),
   (232, 847, 5, NULL, '2026-11-21 19:30:00');
 
--- Registo de atividade
 INSERT INTO log_atividade (id_utilizador, acao, detalhe, ip, data) VALUES
   (1, 'login', 'Login local', '127.0.0.1', '2026-11-20 09:02:11'),
   (2, 'login', 'Login local', '127.0.0.1', '2026-11-20 09:15:40'),

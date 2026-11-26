@@ -1,5 +1,3 @@
-// Rotas públicas: não precisam de sessão iniciada.
-
 const express = require('express');
 const PublicoController = require('../controllers/PublicoController');
 

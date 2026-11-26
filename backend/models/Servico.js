@@ -1,8 +1,5 @@
-// Model: único ficheiro que fala com a tabela "servico".
-
 const pool = require('../config/db');
 
-// Serviços ativos de uma barbearia, com o nome e a descrição no idioma pedido.
 async function listarAtivos(idBarbearia, idioma) {
   const en = idioma === 'en';
   const [linhas] = await pool.execute(

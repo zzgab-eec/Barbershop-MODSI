@@ -1,16 +1,5 @@
--- =====================================================================
--- BarberFlow — 02_views.sql
--- Vistas usadas na agenda do barbeiro e no painel do gestor (secção 5.4).
--- Correr depois de 01_schema.sql.
--- =====================================================================
-
 USE barberflow;
 
--- ---------------------------------------------------------------------
--- v_agenda_barbeiro: marcações não canceladas, já com os dados que a
--- agenda mostra (cliente, telefone, serviço) e a entrada do diário.
--- Uso: SELECT * FROM v_agenda_barbeiro WHERE id_barbeiro = ? AND DATE(inicio) = ?
--- ---------------------------------------------------------------------
 CREATE OR REPLACE VIEW v_agenda_barbeiro AS
 SELECT m.id_marcacao,
        m.id_barbeiro,
@@ -37,11 +26,6 @@ JOIN servico s              ON s.id_servico     = m.id_servico
 LEFT JOIN diario_atendimento d ON d.id_marcacao = m.id_marcacao
 WHERE m.estado <> 'cancelada';
 
--- ---------------------------------------------------------------------
--- v_estatisticas_mensais: por barbearia e mês, n.º de marcações, receita
--- (só atendimentos concluídos), faltas e taxa de faltas.
--- Uso: SELECT mes, receita FROM v_estatisticas_mensais WHERE id_barbearia = ?
--- ---------------------------------------------------------------------
 CREATE OR REPLACE VIEW v_estatisticas_mensais AS
 SELECT b.id_barbearia,
        DATE_FORMAT(m.inicio, '%Y-%m')                                AS mes,
@@ -54,11 +38,6 @@ JOIN barbeiro b ON b.id_barbeiro = m.id_barbeiro
 WHERE m.estado <> 'cancelada'
 GROUP BY b.id_barbearia, DATE_FORMAT(m.inicio, '%Y-%m');
 
--- ---------------------------------------------------------------------
--- v_ocupacao_barbeiro: minutos marcados face aos minutos do horário
--- semanal, por barbeiro e semana ISO (ex.: 2026-47).
--- As ausências não são descontadas: a taxa mostra o uso do horário normal.
--- ---------------------------------------------------------------------
 CREATE OR REPLACE VIEW v_ocupacao_barbeiro AS
 SELECT b.id_barbeiro,
        b.id_barbearia,
@@ -79,10 +58,6 @@ JOIN (
 WHERE m.estado IN ('confirmada', 'concluida')
 GROUP BY b.id_barbeiro, b.id_barbearia, u.nome, YEARWEEK(m.inicio, 3), h.minutos_disponiveis;
 
--- ---------------------------------------------------------------------
--- v_servicos_populares: n.º de marcações e receita por serviço.
--- Uso: SELECT * FROM v_servicos_populares WHERE id_barbearia = ? ORDER BY total DESC LIMIT 5
--- ---------------------------------------------------------------------
 CREATE OR REPLACE VIEW v_servicos_populares AS
 SELECT s.id_servico,
        s.id_barbearia,

@@ -1,10 +1,6 @@
-// Controller das páginas públicas (Visitante): lê o pedido, chama os modelos
-// e devolve JSON. Não escreve SQL: isso fica nos modelos.
-
 const Servico = require('../models/Servico');
 const Barbeiro = require('../models/Barbeiro');
 
-// Por agora há uma única barbearia ativa; o id vem do .env.
 const ID_BARBEARIA = Number(process.env.BARBEARIA_ID || 1);
 
 function idiomaDoPedido(req) {
