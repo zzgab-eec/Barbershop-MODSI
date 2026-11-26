@@ -155,3 +155,9 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# BarberFlow
+# o .env tem credenciais e fica fora do Git; o exemplo vai para o repositório
+!.env.example
+# dumps locais da base de dados (o dump final da entrega vai para sql/ à mão)
+*.sql.bak
