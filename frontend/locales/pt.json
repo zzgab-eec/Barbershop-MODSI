@@ -1,0 +1,21 @@
+{
+  "nav.inicio": "Início",
+  "nav.servicos": "Serviços",
+  "nav.barbeiros": "Barbeiros",
+  "nav.entrar": "Entrar",
+  "nav.marcar": "Marcar",
+  "inicio.titulo": "O teu corte, no teu tempo.",
+  "inicio.subtitulo": "Escolhe o serviço, o barbeiro e a hora. A marcação já conta com o tempo que o teu corte costuma levar.",
+  "inicio.botao": "Marcar agora",
+  "inicio.verServicos": "Ver serviços",
+  "servicos.titulo": "Serviços",
+  "servicos.subtitulo": "Preços e durações de referência.",
+  "servicos.minutos": "{n} min",
+  "barbeiros.titulo": "Barbeiros",
+  "barbeiros.subtitulo": "A equipa que te vai atender.",
+  "geral.aCarregar": "A carregar…",
+  "geral.erroCarregar": "Não foi possível carregar os dados. Verifica se a API está ligada.",
+  "geral.vazio": "Ainda não há nada para mostrar.",
+  "rodape.direitos": "BarberFlow · Sistema de gestão para barbearias",
+  "idioma.mudar": "Mudar idioma"
+}
