@@ -5,6 +5,7 @@ const express = require('express');
 const helmet = require('helmet');
 const pool = require('./config/db');
 const rotasPublicas = require('./routes/publico');
+const rotasBarbeiro = require('./routes/barbeiro');
 const { rotaInexistente, tratarErro } = require('./middlewares/erros');
 
 const app = express();
@@ -22,6 +23,7 @@ app.get('/api/saude', async (req, res) => {
 });
 
 app.use('/api', rotasPublicas);
+app.use('/api/barbeiros', rotasBarbeiro);
 
 app.use(rotaInexistente);
 app.use(tratarErro);
