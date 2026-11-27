@@ -27,3 +27,4 @@ npm run dev
 | GET | `/api/saude` | Estado da API e da ligação ao MySQL |
 | GET | `/api/servicos?lang=pt\|en` | Serviços ativos, no idioma pedido |
 | GET | `/api/barbeiros` | Barbeiros ativos |
+| GET | `/api/barbeiros/:id/agenda?data=AAAA-MM-DD&lang=pt\|en` | Marcações do barbeiro nesse dia (provisório, sem sessão) |
