@@ -1,0 +1,21 @@
+{
+  "nav.inicio": "Home",
+  "nav.servicos": "Services",
+  "nav.barbeiros": "Barbers",
+  "nav.entrar": "Sign in",
+  "nav.marcar": "Book",
+  "inicio.titulo": "Your cut, on your time.",
+  "inicio.subtitulo": "Pick the service, the barber and the time. Your booking already accounts for how long your cut usually takes.",
+  "inicio.botao": "Book now",
+  "inicio.verServicos": "See services",
+  "servicos.titulo": "Services",
+  "servicos.subtitulo": "Reference prices and durations.",
+  "servicos.minutos": "{n} min",
+  "barbeiros.titulo": "Barbers",
+  "barbeiros.subtitulo": "The team that will look after you.",
+  "geral.aCarregar": "Loading…",
+  "geral.erroCarregar": "Could not load the data. Check that the API is running.",
+  "geral.vazio": "Nothing to show yet.",
+  "rodape.direitos": "BarberFlow · Barbershop management system",
+  "idioma.mudar": "Change language"
+}
