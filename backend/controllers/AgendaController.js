@@ -1,18 +1,11 @@
 const Agenda = require('../models/Agenda');
-
-function erroValidacao(codigo) {
-  const erro = new Error(codigo);
-  erro.estado = 400;
-  erro.codigo = codigo;
-  return erro;
-}
+const { erroHttp, idPositivo } = require('../middlewares/erros');
 
 async function dia(req, res, next) {
   try {
-    const idBarbeiro = Number(req.params.idBarbeiro);
+    const idBarbeiro = idPositivo(req.params.idBarbeiro, 'barbeiro_invalido');
     const data = req.query.data;
-    if (!Number.isInteger(idBarbeiro) || idBarbeiro <= 0) throw erroValidacao('barbeiro_invalido');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(data || '')) throw erroValidacao('data_invalida');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data || '')) throw erroHttp(400, 'data_invalida');
 
     const idioma = req.query.lang === 'en' ? 'en' : 'pt';
     const marcacoes = await Agenda.doDia(idBarbeiro, data, idioma);

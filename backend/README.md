@@ -28,3 +28,10 @@ npm run dev
 | GET | `/api/servicos?lang=pt\|en` | Serviços ativos, no idioma pedido |
 | GET | `/api/barbeiros` | Barbeiros ativos |
 | GET | `/api/barbeiros/:id/agenda?data=AAAA-MM-DD&lang=pt\|en` | Marcações do barbeiro nesse dia (provisório, sem sessão) |
+| GET | `/api/barbeiros/:id/clientes` | Clientes do barbeiro, com visitas, faltas, última visita e próxima marcação |
+| GET | `/api/barbeiros/:id/clientes/:idCliente?lang=pt\|en` | Ficha do cliente: dados, histórico com diário e durações por serviço |
+| PUT | `/api/barbeiros/:id/clientes/:idCliente/duracoes/:idServico` | Define a duração personalizada. Corpo: `{ "duracao_min": 10–180, múltiplo de 5 }`, ou `null` para voltar à duração base |
+| POST | `/api/marcacoes/:id/concluir` | Conclui a marcação e grava o diário numa só transação. Corpo opcional: `{ "descricao", "produtos_usados", "observacoes" }` |
+| POST | `/api/marcacoes/:id/falta` | Marca a falta do cliente |
+
+Erros devolvem `{ "erro": "codigo" }`: 400 dados inválidos, 404 marcação, cliente ou serviço inexistente, 409 marcação já fechada ou ainda não começou.
