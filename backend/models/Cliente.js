@@ -86,4 +86,12 @@ async function definirDuracao(idBarbeiro, idCliente, idServico, minutos) {
   );
 }
 
-module.exports = { doBarbeiro, dados, historico, duracoes, definirDuracao };
+async function temRelacao(idBarbeiro, idCliente) {
+  const [linhas] = await pool.execute(
+    'SELECT 1 FROM marcacao WHERE id_barbeiro = ? AND id_cliente = ? LIMIT 1',
+    [idBarbeiro, idCliente]
+  );
+  return linhas.length > 0;
+}
+
+module.exports = { doBarbeiro, dados, historico, duracoes, definirDuracao, temRelacao };

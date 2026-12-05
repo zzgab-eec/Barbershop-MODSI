@@ -1,15 +1,25 @@
 const Agenda = require('../models/Agenda');
-const { erroHttp, idPositivo } = require('../middlewares/erros');
+const { erroHttp } = require('../middlewares/erros');
+const { lerData, segundaFeira, somarDias, idiomaDoPedido } = require('../utils/validar');
 
 async function dia(req, res, next) {
   try {
-    const idBarbeiro = idPositivo(req.params.idBarbeiro, 'barbeiro_invalido');
-    const data = req.query.data;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(data || '')) throw erroHttp(400, 'data_invalida');
+    const idBarbeiro = req.barbeiro.id_barbeiro;
+    const idioma = idiomaDoPedido(req);
 
-    const idioma = req.query.lang === 'en' ? 'en' : 'pt';
-    const marcacoes = await Agenda.doDia(idBarbeiro, data, idioma);
-    res.json({ data, marcacoes });
+    if (req.query.semana !== undefined) {
+      const inicio = segundaFeira(lerData(req.query.semana));
+      const marcacoes = await Agenda.doIntervalo(idBarbeiro, inicio, 7, idioma);
+      const dias = Array.from({ length: 7 }, (_, i) => {
+        const data = somarDias(inicio, i);
+        return { data, marcacoes: marcacoes.filter((m) => m.data === data).map(({ data: _d, ...m }) => m) };
+      });
+      return res.json({ inicio, fim: somarDias(inicio, 6), dias });
+    }
+
+    if (req.query.data === undefined) throw erroHttp(400, 'data_invalida');
+    const data = lerData(req.query.data);
+    res.json({ data, marcacoes: await Agenda.doDia(idBarbeiro, data, idioma) });
   } catch (erro) {
     next(erro);
   }

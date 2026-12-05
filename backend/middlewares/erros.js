@@ -1,3 +1,10 @@
+const CODIGOS_DO_PEDIDO = {
+  'entity.too.large': 'pedido_demasiado_grande',
+  'entity.parse.failed': 'json_invalido',
+  'charset.unsupported': 'charset_nao_suportado',
+  'encoding.unsupported': 'codificacao_nao_suportada',
+};
+
 function erroHttp(estado, codigo) {
   const erro = new Error(codigo);
   erro.estado = estado;
@@ -6,8 +13,10 @@ function erroHttp(estado, codigo) {
 }
 
 function idPositivo(valor, codigo) {
-  const numero = Number(valor);
-  if (!Number.isInteger(numero) || numero <= 0) throw erroHttp(400, codigo);
+  let numero = Number.NaN;
+  if (typeof valor === 'number') numero = valor;
+  else if (typeof valor === 'string' && /^[0-9]{1,10}$/.test(valor)) numero = Number(valor);
+  if (!Number.isSafeInteger(numero) || numero <= 0 || numero > 2147483647) throw erroHttp(400, codigo);
   return numero;
 }
 
@@ -16,15 +25,19 @@ function rotaInexistente(req, res) {
 }
 
 function tratarErro(erro, req, res, next) {
-  if (erro.type === 'entity.parse.failed') {
-    erro.estado = 400;
-    erro.codigo = 'json_invalido';
+  let estado = erro.estado;
+  let codigo = erro.codigo;
+  if (!estado && erro.type && erro.status >= 400 && erro.status < 500) {
+    estado = erro.status;
+    codigo = CODIGOS_DO_PEDIDO[erro.type] || 'pedido_invalido';
   }
-  const estado = erro.estado || 500;
-  if (estado >= 500) {
+  estado = estado || 500;
+  if (estado >= 500 && !codigo) {
     console.error(`[${new Date().toISOString()}] ${req.method} ${req.originalUrl}`, erro);
+  } else if (estado >= 500) {
+    console.warn(`[${new Date().toISOString()}] ${req.method} ${req.originalUrl} -> ${estado} ${codigo}`);
   }
-  res.status(estado).json({ erro: erro.codigo || 'erro_interno' });
+  res.status(estado).json({ erro: codigo || 'erro_interno' });
 }
 
 module.exports = { erroHttp, idPositivo, rotaInexistente, tratarErro };

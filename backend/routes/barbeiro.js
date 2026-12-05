@@ -1,12 +1,17 @@
 const express = require('express');
 const AgendaController = require('../controllers/AgendaController');
 const ClienteController = require('../controllers/ClienteController');
+const DisponibilidadeController = require('../controllers/DisponibilidadeController');
+const { acessoBarbeiro } = require('../middlewares/acesso');
 
 const router = express.Router();
 
-router.get('/:idBarbeiro/agenda', AgendaController.dia);
-router.get('/:idBarbeiro/clientes', ClienteController.lista);
-router.get('/:idBarbeiro/clientes/:idCliente', ClienteController.ficha);
-router.put('/:idBarbeiro/clientes/:idCliente/duracoes/:idServico', ClienteController.definirDuracao);
+router.get('/:idBarbeiro/agenda', acessoBarbeiro, AgendaController.dia);
+router.get('/:idBarbeiro/clientes', acessoBarbeiro, ClienteController.lista);
+router.get('/:idBarbeiro/clientes/:idCliente', acessoBarbeiro, ClienteController.ficha);
+router.put('/:idBarbeiro/clientes/:idCliente/duracoes/:idServico', acessoBarbeiro, ClienteController.definirDuracao);
+router.get('/:idBarbeiro/ausencias', acessoBarbeiro, DisponibilidadeController.listarAusencias);
+router.post('/:idBarbeiro/ausencias', acessoBarbeiro, DisponibilidadeController.criarAusencia);
+router.delete('/:idBarbeiro/ausencias/:idAusencia', acessoBarbeiro, DisponibilidadeController.apagarAusencia);
 
 module.exports = router;

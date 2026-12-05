@@ -150,3 +150,10 @@ CREATE TABLE log_atividade (
   CONSTRAINT fk_log_utilizador FOREIGN KEY (id_utilizador) REFERENCES utilizador(id_utilizador) ON DELETE SET NULL,
   INDEX idx_log_data (data)
 ) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS sessions (
+  session_id     VARCHAR(128) COLLATE utf8mb4_bin NOT NULL,
+  expires        INT UNSIGNED NOT NULL,
+  data           MEDIUMTEXT COLLATE utf8mb4_bin,
+  PRIMARY KEY (session_id)
+) ENGINE=InnoDB;

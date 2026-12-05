@@ -16,4 +16,29 @@ async function listarAtivos(idBarbearia, idioma) {
   return linhas;
 }
 
-module.exports = { listarAtivos };
+async function paraMarcacao(idServico, idBarbeiro, idCliente, ligacao = pool) {
+  const [linhas] = await ligacao.execute(
+    `SELECT s.id_servico,
+            s.preco,
+            s.duracao_base_min,
+            dc.duracao_min AS duracao_personalizada
+     FROM servico s
+     JOIN barbeiro b ON b.id_barbearia = s.id_barbearia
+     LEFT JOIN duracao_cliente dc
+            ON dc.id_servico = s.id_servico
+           AND dc.id_barbeiro = b.id_barbeiro
+           AND dc.id_cliente = ?
+     WHERE s.id_servico = ? AND b.id_barbeiro = ? AND s.ativo = TRUE AND b.ativo = TRUE`,
+    [idCliente ?? 0, idServico, idBarbeiro]
+  );
+  const s = linhas[0];
+  if (!s) return null;
+  return {
+    id_servico: s.id_servico,
+    preco: s.preco,
+    duracao_min: s.duracao_personalizada ?? s.duracao_base_min,
+    personalizada: s.duracao_personalizada !== null,
+  };
+}
+
+module.exports = { listarAtivos, paraMarcacao };
