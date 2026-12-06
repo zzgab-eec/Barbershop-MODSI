@@ -14,6 +14,7 @@ async function acessoBarbeiro(req, res, next) {
     if (!req.utilizador) throw erroHttp(401, 'nao_autenticado');
     const idBarbeiro = idPositivo(req.params.idBarbeiro, 'barbeiro_invalido');
     if (!['barbeiro', 'gestor', 'admin'].includes(req.utilizador.perfil)) throw erroHttp(403, 'sem_permissao');
+    if (req.utilizador.perfil === 'barbeiro' && !req.utilizador.id_barbeiro) throw erroHttp(403, 'barbeiro_desativado');
     const barbeiro = await Barbeiro.dadosAcesso(idBarbeiro);
     if (!barbeiro) throw erroHttp(404, 'barbeiro_inexistente');
     if (!podeGerirBarbeiro(req.utilizador, barbeiro)) throw erroHttp(403, 'sem_permissao');

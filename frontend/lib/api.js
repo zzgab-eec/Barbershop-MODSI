@@ -1,8 +1,9 @@
 export class ErroApi extends Error {
-  constructor(codigo, estado) {
+  constructor(codigo, estado, dados = null) {
     super(codigo);
     this.codigo = codigo;
     this.estado = estado;
+    this.dados = dados;
   }
 }
 
@@ -15,8 +16,14 @@ export async function api(caminho, { metodo = 'GET', corpo } = {}) {
   });
 
   const dados = await resposta.json().catch(() => null);
+  if (resposta.status === 401 && !caminho.startsWith('/auth') && typeof window !== 'undefined') {
+    const atual = `${window.location.pathname}${window.location.search}`;
+    if (!window.location.pathname.startsWith('/login')) {
+      window.location.assign(`/login?seguinte=${encodeURIComponent(atual)}`);
+    }
+  }
   if (!resposta.ok) {
-    throw new ErroApi(dados?.erro || 'erro_rede', resposta.status);
+    throw new ErroApi(dados?.erro || 'erro_rede', resposta.status, dados);
   }
   return dados;
 }
