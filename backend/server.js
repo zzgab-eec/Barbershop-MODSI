@@ -12,11 +12,15 @@ const rotasAuth = require('./routes/auth');
 const rotasEu = require('./routes/eu');
 const rotasBarbeiro = require('./routes/barbeiro');
 const rotasMarcacoes = require('./routes/marcacoes');
+const rotasGestao = require('./routes/gestao');
+const rotasAdmin = require('./routes/admin');
 const { rotaInexistente, tratarErro } = require('./middlewares/erros');
 
 const app = express();
 
-app.set('trust proxy', 'loopback');
+const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
+
+app.set('trust proxy', (endereco, salto) => salto === 0 && LOOPBACK.has(endereco));
 app.use(helmet());
 app.use(verificarOrigem);
 app.use(express.json({ limit: '100kb' }));
@@ -37,6 +41,8 @@ app.use('/api/auth', rotasAuth);
 app.use('/api/eu', rotasEu);
 app.use('/api/barbeiros', rotasBarbeiro);
 app.use('/api/marcacoes', rotasMarcacoes);
+app.use('/api/gestao', rotasGestao);
+app.use('/api/admin', rotasAdmin);
 
 app.use(rotaInexistente);
 app.use(tratarErro);

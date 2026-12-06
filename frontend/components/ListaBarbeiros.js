@@ -2,15 +2,7 @@
 
 import { useApi } from '@/lib/useApi';
 import EstadoCarregamento from '@/components/EstadoCarregamento';
-
-function iniciais(nome) {
-  return nome
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((parte) => parte[0].toUpperCase())
-    .join('');
-}
+import { iniciais } from '@/lib/texto';
 
 export default function ListaBarbeiros() {
   const { dados, erro, aCarregar } = useApi('/barbeiros');

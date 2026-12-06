@@ -1,6 +1,6 @@
 const pool = require('../config/db');
 
-async function horasLivres(idBarbeiro, data, duracao, ignorarMarcacao = 0) {
+async function horasLivres(idBarbeiro, data, duracao, ignorarMarcacao = 0, idCliente = 0) {
   const [linhas] = await pool.query(
     `WITH RECURSIVE grelha (t) AS (
        SELECT 0
@@ -28,8 +28,13 @@ async function horasLivres(idBarbeiro, data, duracao, ignorarMarcacao = 0) {
        AND NOT EXISTS (SELECT 1 FROM ausencia a
                        WHERE a.id_barbeiro = ?
                          AND a.inicio < c.fim AND a.fim > c.inicio)
+       AND NOT EXISTS (SELECT 1 FROM marcacao mc
+                       WHERE mc.id_cliente = ?
+                         AND mc.id_marcacao <> ?
+                         AND mc.estado = 'confirmada'
+                         AND mc.inicio < c.fim AND mc.fim > c.inicio)
      ORDER BY hora`,
-    [data, data, duracao, idBarbeiro, data, duracao, idBarbeiro, ignorarMarcacao, idBarbeiro]
+    [data, data, duracao, idBarbeiro, data, duracao, idBarbeiro, ignorarMarcacao, idBarbeiro, idCliente || 0, ignorarMarcacao]
   );
   return linhas.map((l) => l.hora);
 }
@@ -38,7 +43,7 @@ async function verificarEncaixe(ligacao, { idBarbeiro, idCliente, inicio, duraca
   const [[tempo]] = await ligacao.query(
     `SELECT ? + INTERVAL ? MINUTE                         AS fim,
             ? > NOW()                                     AS futuro,
-            ? <= NOW() + INTERVAL 60 DAY                  AS dentro_limite,
+            DATE(?) <= CURDATE() + INTERVAL 60 DAY        AS dentro_limite,
             DATE(?) = DATE(? + INTERVAL ? MINUTE)         AS mesmo_dia`,
     [inicio, duracao, inicio, inicio, inicio, inicio, duracao]
   );
@@ -110,6 +115,14 @@ async function criarAusencia(idBarbeiro, inicio, fim, motivo) {
     if (Number(conflitos[0].total) > 0) {
       await ligacao.rollback();
       return { conflitos: Number(conflitos[0].total) };
+    }
+    const [sobrepostas] = await ligacao.execute(
+      'SELECT COUNT(*) AS total FROM ausencia WHERE id_barbeiro = ? AND inicio < ? AND fim > ?',
+      [idBarbeiro, fim, inicio]
+    );
+    if (Number(sobrepostas[0].total) > 0) {
+      await ligacao.rollback();
+      return { sobreposta: true };
     }
     const [resultado] = await ligacao.execute(
       'INSERT INTO ausencia (id_barbeiro, inicio, fim, motivo) VALUES (?, ?, ?, ?)',

@@ -1,3 +1,4 @@
+const net = require('net');
 const pool = require('../config/db');
 
 function cortar(texto, maximo) {
@@ -10,7 +11,7 @@ async function registarAtividade(req, acao, detalhe = null, ligacao = pool) {
   try {
     await ligacao.execute(
       'INSERT INTO log_atividade (id_utilizador, acao, detalhe, ip) VALUES (?, ?, ?, ?)',
-      [req?.utilizador?.id_utilizador ?? null, cortar(acao, 50), cortar(detalhe, 255), cortar(req?.ip, 45)]
+      [req?.utilizador?.id_utilizador ?? null, cortar(acao, 50), cortar(detalhe, 255), net.isIP(req?.ip || '') ? req.ip : null]
     );
   } catch (erro) {
     console.error(`[${new Date().toISOString()}] falha ao registar atividade "${acao}"`, erro.message);

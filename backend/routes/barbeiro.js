@@ -2,6 +2,7 @@ const express = require('express');
 const AgendaController = require('../controllers/AgendaController');
 const ClienteController = require('../controllers/ClienteController');
 const DisponibilidadeController = require('../controllers/DisponibilidadeController');
+const HorarioController = require('../controllers/HorarioController');
 const { acessoBarbeiro } = require('../middlewares/acesso');
 
 const router = express.Router();
@@ -13,5 +14,8 @@ router.put('/:idBarbeiro/clientes/:idCliente/duracoes/:idServico', acessoBarbeir
 router.get('/:idBarbeiro/ausencias', acessoBarbeiro, DisponibilidadeController.listarAusencias);
 router.post('/:idBarbeiro/ausencias', acessoBarbeiro, DisponibilidadeController.criarAusencia);
 router.delete('/:idBarbeiro/ausencias/:idAusencia', acessoBarbeiro, DisponibilidadeController.apagarAusencia);
+
+router.get('/:idBarbeiro/horario', acessoBarbeiro, HorarioController.obter);
+router.put('/:idBarbeiro/horario', acessoBarbeiro, HorarioController.guardar);
 
 module.exports = router;

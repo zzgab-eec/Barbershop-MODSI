@@ -12,12 +12,12 @@ function lerCookie() {
   return m ? m[1] : null;
 }
 
-export function FornecedorIdioma({ children }) {
-  const [idioma, setIdioma] = useState('pt');
+export function FornecedorIdioma({ idiomaInicial = 'pt', children }) {
+  const [idioma, setIdioma] = useState(idiomaInicial === 'en' ? 'en' : 'pt');
 
   useEffect(() => {
     const guardado = lerCookie();
-    if (guardado) setIdioma(guardado);
+    if (guardado && guardado !== idioma) setIdioma(guardado);
   }, []);
 
   useEffect(() => {

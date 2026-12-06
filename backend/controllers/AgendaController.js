@@ -19,7 +19,8 @@ async function dia(req, res, next) {
 
     if (req.query.data === undefined) throw erroHttp(400, 'data_invalida');
     const data = lerData(req.query.data);
-    res.json({ data, marcacoes: await Agenda.doDia(idBarbeiro, data, idioma) });
+    const [marcacoes, navegacao] = await Promise.all([Agenda.doDia(idBarbeiro, data, idioma), Agenda.navegacao(idBarbeiro, data)]);
+    res.json({ data, marcacoes, ...navegacao });
   } catch (erro) {
     next(erro);
   }

@@ -37,7 +37,10 @@ function tratarErro(erro, req, res, next) {
   } else if (estado >= 500) {
     console.warn(`[${new Date().toISOString()}] ${req.method} ${req.originalUrl} -> ${estado} ${codigo}`);
   }
-  res.status(estado).json({ erro: codigo || 'erro_interno' });
+  const corpo = { erro: codigo || 'erro_interno' };
+  if (erro.tentarDaquiA) corpo.tentar_daqui_a = erro.tentarDaquiA;
+  if (erro.detalhes) Object.assign(corpo, erro.detalhes);
+  res.status(estado).json(corpo);
 }
 
 module.exports = { erroHttp, idPositivo, rotaInexistente, tratarErro };

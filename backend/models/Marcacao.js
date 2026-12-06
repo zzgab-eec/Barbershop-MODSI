@@ -7,6 +7,7 @@ const { erroHttp } = require('../middlewares/erros');
 const { podeGerirBarbeiro } = require('../middlewares/acesso');
 
 const MAX_MARCACOES_FUTURAS = 3;
+const LIMITE_HISTORICO = 100;
 
 async function emTransacao(trabalho) {
   const ligacao = await pool.getConnection();
@@ -124,6 +125,7 @@ async function reagendar(req, idMarcacao, inicio) {
   const idBarbeiro = await idBarbeiroDe(idMarcacao, idCliente);
   return emTransacao(async (ligacao) => {
     if (!(await Barbeiro.bloquear(ligacao, idBarbeiro))) throw erroHttp(409, 'horario_indisponivel');
+    await ligacao.execute('SELECT id_utilizador FROM utilizador WHERE id_utilizador = ? FOR UPDATE', [idCliente]);
     const marcacao = await bloquearDoCliente(ligacao, idMarcacao, idCliente);
 
     const encaixe = await Disponibilidade.verificarEncaixe(ligacao, {
@@ -151,40 +153,58 @@ function cancelar(req, idMarcacao) {
 }
 
 async function doCliente(idCliente, idioma) {
-  const [linhas] = await pool.execute(
-    `SELECT m.id_marcacao,
+  const colunas = `m.id_marcacao,
             DATE_FORMAT(m.inicio, '%Y-%m-%d %H:%i') AS inicio,
             DATE_FORMAT(m.fim, '%Y-%m-%d %H:%i')    AS fim,
             m.duracao_min,
             m.preco,
-            m.estado,
+            CASE WHEN m.estado = 'confirmada' AND m.inicio < NOW() THEN 'por_fechar' ELSE m.estado END AS estado,
             m.notas_cliente,
             m.id_servico,
             ${idioma === 'en' ? 's.nome_en' : 's.nome_pt'} AS servico,
             m.id_barbeiro,
             ub.nome AS barbeiro,
-            (m.estado = 'confirmada' AND m.inicio >= NOW())                    AS futura,
-            (m.estado = 'confirmada' AND m.inicio > NOW() + INTERVAL 2 HOUR)   AS pode_alterar,
+            (m.estado = 'confirmada' AND m.inicio > NOW() + INTERVAL 2 HOUR) AS pode_alterar,
             av.classificacao AS avaliacao
      FROM marcacao m
      JOIN servico s     ON s.id_servico = m.id_servico
      JOIN barbeiro b    ON b.id_barbeiro = m.id_barbeiro
      JOIN utilizador ub ON ub.id_utilizador = b.id_utilizador
-     LEFT JOIN avaliacao av ON av.id_marcacao = m.id_marcacao
-     WHERE m.id_cliente = ?
-     ORDER BY m.inicio DESC
-     LIMIT 100`,
+     LEFT JOIN avaliacao av ON av.id_marcacao = m.id_marcacao`;
+  const [futuras] = await pool.execute(
+    `SELECT ${colunas}
+     WHERE m.id_cliente = ? AND m.estado = 'confirmada' AND m.inicio >= NOW()
+     ORDER BY m.inicio`,
     [idCliente]
   );
-  const lista = linhas.map(({ futura, pode_alterar, ...m }) => ({
-    ...m,
-    futura: Boolean(futura),
-    pode_alterar: Boolean(pode_alterar),
-  }));
+  const [historico] = await pool.execute(
+    `SELECT ${colunas}
+     WHERE m.id_cliente = ? AND NOT (m.estado = 'confirmada' AND m.inicio >= NOW())
+     ORDER BY m.inicio DESC
+     LIMIT ${LIMITE_HISTORICO}`,
+    [idCliente]
+  );
+  const [[contagem]] = await pool.execute(
+    `SELECT COUNT(*) AS total FROM marcacao
+     WHERE id_cliente = ? AND NOT (estado = 'confirmada' AND inicio >= NOW())`,
+    [idCliente]
+  );
+  const limpar = (m) => ({ ...m, pode_alterar: Boolean(m.pode_alterar) });
   return {
-    futuras: lista.filter((m) => m.futura).reverse().map(({ futura, ...m }) => m),
-    historico: lista.filter((m) => !m.futura).map(({ futura, ...m }) => m),
+    futuras: futuras.map(limpar),
+    historico: historico.map(limpar),
+    historico_total: Number(contagem.total),
   };
 }
 
-module.exports = { concluir, marcarFalta, criar, reagendar, cancelar, doCliente };
+async function paraReagendar(idMarcacao, idCliente) {
+  const [linhas] = await pool.execute(
+    `SELECT id_marcacao, id_barbeiro, id_servico, duracao_min
+     FROM marcacao
+     WHERE id_marcacao = ? AND id_cliente = ? AND estado = 'confirmada'`,
+    [idMarcacao, idCliente]
+  );
+  return linhas[0] || null;
+}
+
+module.exports = { concluir, marcarFalta, criar, reagendar, cancelar, doCliente, paraReagendar };

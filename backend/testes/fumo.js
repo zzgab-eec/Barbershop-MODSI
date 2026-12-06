@@ -173,6 +173,10 @@ async function main() {
   verificar('horas dentro da ausência deixam de estar livres', r.estado === 200 && !r.dados.horas.some((h) => h >= '09:00' && h < '13:00'), r.dados?.horas);
   r = await barbeiro('GET', '/barbeiros/1/ausencias');
   verificar('ausência aparece na lista', r.estado === 200 && r.dados.some((a) => a.id_ausencia === idAusencia), r);
+  r = await barbeiro('POST', '/barbeiros/1/ausencias', { inicio: `${longe} 12:00`, fim: `${longe} 15:00`, motivo: 'Sobreposta' });
+  verificar('ausência sobreposta a outra dá 409', r.estado === 409 && r.dados?.erro === 'ausencia_sobreposta', r);
+  r = await barbeiro('POST', '/barbeiros/1/ausencias', { inicio: `${diaISO(-3)} 09:00`, fim: `${diaISO(-3)} 10:00` });
+  verificar('ausência no passado dá 400', r.estado === 400 && r.dados?.erro === 'ausencia_no_passado', r);
   r = await barbeiro('DELETE', `/barbeiros/1/ausencias/${idAusencia}`);
   verificar('barbeiro apaga a ausência', r.estado === 200, r);
 
@@ -182,6 +186,191 @@ async function main() {
   verificar('login do gestor', r.estado === 200 && r.dados?.perfil === 'gestor', r);
   r = await gestor('GET', `/barbeiros/2/agenda?data=${diaISO(0)}`);
   verificar('gestor vê a agenda de qualquer barbeiro da barbearia', r.estado === 200, r);
+
+  console.log('\nHorário semanal do barbeiro');
+  r = await barbeiro('GET', '/barbeiros/1/horario');
+  const horarioOriginal = r.dados;
+  verificar('barbeiro lê o próprio horário', r.estado === 200 && Array.isArray(r.dados) && r.dados.length > 0, r);
+  r = await barbeiro('GET', '/barbeiros/2/horario');
+  verificar('barbeiro não lê o horário de outro barbeiro', r.estado === 403, r);
+  r = await barbeiro('PUT', '/barbeiros/1/horario', { blocos: [{ dia_semana: 2, hora_inicio: '13:00', hora_fim: '09:00' }] });
+  verificar('bloco com fim antes do início dá 400', r.estado === 400 && r.dados?.erro === 'horario_bloco_invertido', r);
+  r = await barbeiro('PUT', '/barbeiros/1/horario', {
+    blocos: [
+      { dia_semana: 2, hora_inicio: '09:00', hora_fim: '13:00' },
+      { dia_semana: 2, hora_inicio: '12:00', hora_fim: '15:00' },
+    ],
+  });
+  verificar('blocos sobrepostos dão 400', r.estado === 400 && r.dados?.erro === 'horario_blocos_sobrepostos', r);
+  r = await barbeiro('PUT', '/barbeiros/1/horario', { blocos: [{ dia_semana: 2, hora_inicio: '09:07', hora_fim: '13:00' }] });
+  verificar('horas fora dos 15 minutos dão 400', r.estado === 400 && r.dados?.erro === 'horario_invalido', r);
+  r = await barbeiro('PUT', '/barbeiros/1/horario', { blocos: horarioOriginal });
+  verificar('guardar o mesmo horário funciona', r.estado === 200 && r.dados.length === horarioOriginal.length, r);
+  r = await barbeiro('PUT', '/barbeiros/1/horario', { blocos: [{ dia_semana: 1, hora_inicio: '03:00', hora_fim: '04:00' }] });
+  verificar('intervalos fora do horário da barbearia dão 400', r.estado === 400 && r.dados?.erro === 'horario_fora_abertura' && r.dados.abertura, r);
+  const adjacentes = [
+    ...horarioOriginal.filter((b) => b.dia_semana !== 7),
+    { dia_semana: 7, hora_inicio: '09:00', hora_fim: '13:00' },
+    { dia_semana: 7, hora_inicio: '13:00', hora_fim: '17:00' },
+  ];
+  r = await barbeiro('PUT', '/barbeiros/1/horario', { blocos: adjacentes });
+  const domingo = r.dados?.filter((b) => b.dia_semana === 7) ?? [];
+  verificar('intervalos seguidos (09-13 e 13-17) são fundidos num só', r.estado === 200 && domingo.length === 1 && domingo[0].hora_fim === '17:00', domingo);
+  r = await barbeiro('PUT', '/barbeiros/1/horario', { blocos: horarioOriginal });
+  verificar('o horário original é reposto', r.estado === 200 && r.dados.length === horarioOriginal.length, r);
+  r = await barbeiro('GET', `/barbeiros/1/agenda?data=${diaISO(0)}`);
+  verificar('a agenda indica o próximo dia e as marcações por fechar', r.estado === 200 && 'proximo_dia' in r.dados && typeof r.dados.por_fechar_antes === 'number', r.dados && Object.keys(r.dados));
+
+  const diaHorario = await procurarDiaLivre(anonimo, 1, 1, 1, 3);
+  r = await cliente('POST', '/marcacoes', { id_barbeiro: 1, id_servico: 1, inicio: `${diaHorario.data} ${diaHorario.horas[0]}` });
+  const idParaHorario = r.dados?.id_marcacao;
+  const diaSemana = ((new Date(`${diaHorario.data}T12:00:00`).getDay() + 6) % 7) + 1;
+  r = await barbeiro('PUT', '/barbeiros/1/horario', { blocos: horarioOriginal.filter((b) => b.dia_semana !== diaSemana) });
+  verificar('horário que deixa uma marcação de fora dá 409', r.estado === 409 && r.dados?.erro === 'horario_com_marcacoes' && r.dados.marcacoes >= 1, r);
+  r = await barbeiro('GET', '/barbeiros/1/horario');
+  verificar('o horário fica igual depois do 409 (transação desfeita)', r.estado === 200 && r.dados.length === horarioOriginal.length, r);
+
+  console.log('\nGestão: permissões');
+  r = await anonimo('GET', '/gestao/estatisticas');
+  verificar('sem sessão, a gestão dá 401', r.estado === 401, r);
+  r = await cliente('GET', '/gestao/estatisticas');
+  verificar('cliente não entra na gestão', r.estado === 403, r);
+  r = await barbeiro('GET', '/gestao/marcacoes');
+  verificar('barbeiro não entra na gestão', r.estado === 403, r);
+
+  console.log('\nGestão: painel e marcações');
+  r = await gestor('GET', '/gestao/estatisticas?lang=pt');
+  verificar(
+    'estatísticas trazem indicadores, mensal, serviços, ocupação e dias da semana',
+    r.estado === 200 && typeof r.dados?.indicadores?.receita_mes === 'number' && Array.isArray(r.dados.mensal) && Array.isArray(r.dados.ocupacao) && Array.isArray(r.dados.dias_semana),
+    r
+  );
+  r = await gestor('GET', '/gestao/marcacoes?pagina=1');
+  verificar(
+    'marcações paginadas (no máximo 20 por página, total e número de páginas coerentes)',
+    r.estado === 200 && r.dados.linhas.length <= 20 && r.dados.paginas === Math.max(1, Math.ceil(r.dados.total / 20)),
+    { total: r.dados?.total, paginas: r.dados?.paginas }
+  );
+  r = await gestor('GET', '/gestao/marcacoes?estado=concluida&barbeiro=2');
+  verificar(
+    'filtro por estado e barbeiro devolve só essas marcações',
+    r.estado === 200 && r.dados.linhas.length > 0 && r.dados.linhas.every((m) => m.estado === 'concluida' && m.barbeiro === 'Bruno Costa'),
+    r.dados?.linhas?.slice(0, 2)
+  );
+  r = await gestor('GET', '/gestao/marcacoes?estado=por_fechar');
+  verificar('filtro "por fechar" só traz marcações passadas por fechar', r.estado === 200 && r.dados.linhas.every((m) => m.estado === 'por_fechar'), r.dados?.total);
+  r = await gestor('GET', '/gestao/marcacoes?estado=xpto');
+  verificar('estado desconhecido dá 400', r.estado === 400 && r.dados?.erro === 'estado_invalido', r);
+  r = await gestor('GET', `/gestao/marcacoes?pesquisa=${encodeURIComponent("%' OR 1=1 -- ")}`);
+  verificar('pesquisa com % e aspas é tratada como texto (0 resultados, sem erro)', r.estado === 200 && r.dados.total === 0, r.dados?.total);
+  r = await gestor('GET', '/gestao/marcacoes?pagina=abc');
+  verificar('página inválida volta à página 1', r.estado === 200 && r.dados.pagina === 1, r.dados?.pagina);
+
+  console.log('\nGestão: serviços');
+  const nomeServico = `Serviço de teste ${Date.now() % 100000}`;
+  r = await gestor('POST', '/gestao/servicos', { nome_pt: nomeServico, nome_en: 'Test service', duracao_base_min: 15, preco: 4.5 });
+  const idServicoTeste = r.dados?.id_servico;
+  verificar('gestor cria um serviço', r.estado === 201 && idServicoTeste, r);
+  r = await anonimo('GET', '/servicos');
+  verificar('o serviço novo aparece no site público', r.dados.some((s) => s.id_servico === idServicoTeste), r.dados?.length);
+  r = await gestor('POST', '/gestao/servicos', { nome_pt: 'X', nome_en: 'Test', duracao_base_min: 15, preco: 4 });
+  verificar('nome curto demais dá 400', r.estado === 400, r);
+  r = await gestor('POST', '/gestao/servicos', { nome_pt: 'Teste', nome_en: 'Test', duracao_base_min: 7, preco: 4 });
+  verificar('duração fora dos limites dá 400', r.estado === 400 && r.dados?.erro === 'duracao_invalida', r);
+  r = await gestor('POST', '/gestao/servicos', { nome_pt: 'Teste', nome_en: 'Test', duracao_base_min: 15, preco: -1 });
+  verificar('preço negativo dá 400', r.estado === 400 && r.dados?.erro === 'preco_invalido', r);
+  r = await gestor('PUT', `/gestao/servicos/${idServicoTeste}`, { nome_pt: nomeServico, nome_en: 'Test service', duracao_base_min: 15, preco: 4.5, ativo: false });
+  verificar('gestor desativa o serviço', r.estado === 200, r);
+  r = await anonimo('GET', '/servicos');
+  verificar('serviço desativado sai do site público', !r.dados.some((s) => s.id_servico === idServicoTeste), r.dados?.length);
+  r = await gestor('PUT', '/gestao/servicos/999999', { nome_pt: 'Teste', nome_en: 'Test', duracao_base_min: 15, preco: 4 });
+  verificar('editar serviço inexistente dá 404', r.estado === 404, r);
+
+  console.log('\nGestão: barbeiros');
+  const emailBarbeiro = `barbeiro.${Date.now()}@exemplo.test`;
+  r = await gestor('POST', '/gestao/barbeiros', { nome: 'Barbeiro de Teste', email: emailBarbeiro, password: 'umaPassword123', especialidade: 'Testes' });
+  const idBarbeiroTeste = r.dados?.id_barbeiro;
+  verificar('gestor cria um barbeiro', r.estado === 201 && idBarbeiroTeste, r);
+  r = await gestor('POST', '/gestao/barbeiros', { nome: 'Repetido', email: emailBarbeiro, password: 'umaPassword123' });
+  verificar('email repetido dá 409', r.estado === 409 && r.dados?.erro === 'email_em_uso', r);
+  const barbeiroNovo = sessao();
+  r = await barbeiroNovo('POST', '/auth/login', { email: emailBarbeiro, password: 'umaPassword123' });
+  verificar('o barbeiro novo consegue entrar', r.estado === 200 && r.dados?.perfil === 'barbeiro' && r.dados.id_barbeiro === idBarbeiroTeste, r);
+  r = await barbeiroNovo('GET', `/barbeiros/${idBarbeiroTeste}/horario`);
+  verificar('o barbeiro novo já tem horário (terça a sábado)', r.estado === 200 && new Set(r.dados.map((b) => b.dia_semana)).size === 5, r.dados);
+  const tiago = (await gestor('GET', '/gestao/barbeiros')).dados.find((b) => b.id_barbeiro === 1);
+  r = await gestor('PUT', '/gestao/barbeiros/1', { nome: tiago.nome });
+  verificar('editar barbeiro sem todos os campos dá 400 (não apaga dados por omissão)', r.estado === 400 && r.dados?.erro === 'pedido_invalido', r);
+  r = await gestor('PUT', '/gestao/barbeiros/1', { nome: tiago.nome, telefone: tiago.telefone, especialidade: tiago.especialidade, ativo: false });
+  verificar('não deixa desativar um barbeiro com marcações por realizar', r.estado === 409 && r.dados?.erro === 'barbeiro_com_marcacoes', r);
+  await cliente('POST', `/marcacoes/${idParaHorario}/cancelar`);
+  r = await gestor('PUT', `/gestao/barbeiros/${idBarbeiroTeste}`, { nome: 'Barbeiro de Teste', telefone: null, especialidade: 'Testes', ativo: false });
+  verificar('gestor desativa o barbeiro novo', r.estado === 200, r);
+  r = await anonimo('GET', '/barbeiros');
+  verificar('barbeiro desativado sai do site público', !r.dados.some((b) => b.id_barbeiro === idBarbeiroTeste), r.dados?.length);
+
+  console.log('\nBack-office (admin)');
+  r = await gestor('GET', '/admin/resumo');
+  verificar('gestor não entra no back-office', r.estado === 403, r);
+  r = await cliente('GET', '/admin/utilizadores');
+  verificar('cliente não entra no back-office', r.estado === 403, r);
+  const admin = sessao();
+  r = await admin('POST', '/auth/login', { email: 'admin@barberflow.test', password: PASSWORD_DEMO });
+  const idAdmin = r.dados?.id_utilizador;
+  verificar('login do admin', r.estado === 200 && r.dados?.perfil === 'admin', r);
+  r = await admin('GET', '/admin/resumo');
+  verificar('resumo do back-office', r.estado === 200 && Array.isArray(r.dados.perfis), r);
+  r = await admin('GET', '/admin/utilizadores?perfil=barbeiro');
+  verificar('filtro por perfil devolve só barbeiros', r.estado === 200 && r.dados.linhas.length > 0 && r.dados.linhas.every((u) => u.perfil === 'barbeiro'), r.dados?.total);
+  verificar('a lista de utilizadores não expõe hashes', r.estado === 200 && !JSON.stringify(r.dados).includes('password'), null);
+  r = await admin('GET', '/admin/utilizadores?perfil=xpto');
+  verificar('perfil desconhecido dá 400', r.estado === 400, r);
+  r = await admin('PUT', `/admin/utilizadores/${idAdmin}/estado`, { ativo: false });
+  verificar('admin não se desativa a si próprio', r.estado === 409 && r.dados?.erro === 'nao_pode_desativar_proprio', r);
+  const idNovo = (await novo('GET', '/auth/eu')).dados?.id_utilizador;
+  r = await admin('PUT', `/admin/utilizadores/${idNovo}/estado`, { ativo: false });
+  verificar('admin desativa uma conta de cliente', r.estado === 200, r);
+  r = await novo('GET', '/auth/eu');
+  verificar('a sessão da conta desativada deixa de valer', r.estado === 401, r);
+  r = await novo('POST', '/auth/login', { email, password: 'umaPassword123' });
+  verificar('a conta desativada não consegue entrar', r.estado === 403 && r.dados?.erro === 'conta_inativa', r);
+  r = await admin('PUT', `/admin/utilizadores/${idNovo}/estado`, { ativo: true });
+  verificar('admin volta a ativar a conta', r.estado === 200, r);
+  r = await gestor('PUT', `/gestao/barbeiros/${idBarbeiroTeste}`, { nome: 'Barbeiro de Teste', telefone: null, especialidade: 'Testes', ativo: true });
+  const idContaBarbeiro = (await barbeiroNovo('GET', '/auth/eu')).dados?.id_utilizador;
+  r = await admin('PUT', `/admin/utilizadores/${idContaBarbeiro}/estado`, { ativo: false });
+  verificar('admin desativa a conta de um barbeiro sem marcações', r.estado === 200, r);
+  r = await anonimo('GET', `/barbeiros/${idBarbeiroTeste}/disponibilidade?data=${diaISO(2)}&id_servico=1`);
+  verificar('barbeiro com a conta desativada deixa de ter horas livres', r.estado === 404, r);
+  r = await cliente('POST', '/marcacoes', { id_barbeiro: idBarbeiroTeste, id_servico: 1, inicio: `${diaISO(2)} 10:00` });
+  verificar('e não se consegue marcar com ele por id', r.estado === 404, r);
+  await admin('PUT', `/admin/utilizadores/${idContaBarbeiro}/estado`, { ativo: true });
+  await gestor('PUT', `/gestao/barbeiros/${idBarbeiroTeste}`, { nome: 'Barbeiro de Teste', telefone: null, especialidade: 'Testes', ativo: false });
+
+  const diaAdmin = await procurarDiaLivre(anonimo, 1, 1, 1, 4);
+  r = await cliente('POST', '/marcacoes', { id_barbeiro: 1, id_servico: 1, inicio: `${diaAdmin.data} ${diaAdmin.horas[0]}` });
+  const idMarcacaoAdmin = r.dados?.id_marcacao;
+  r = await admin('PUT', '/admin/utilizadores/3/estado', { ativo: false });
+  verificar('admin não desativa um barbeiro com marcações por realizar', r.estado === 409 && r.dados?.erro === 'barbeiro_com_marcacoes', r);
+  r = await admin('GET', '/admin/barbearias');
+  const barbearia = r.dados?.barbearias?.[0];
+  verificar('lista de barbearias com gestores', r.estado === 200 && barbearia && r.dados.gestores.length > 0, r);
+  r = await admin('PUT', `/admin/barbearias/${barbearia.id_barbearia}`, { ...barbearia, id_gestor: idNovo });
+  verificar('uma barbearia não pode ter um cliente como gestor', r.estado === 400 && r.dados?.erro === 'gestor_invalido', r);
+  r = await admin('PUT', `/admin/barbearias/${barbearia.id_barbearia}`, { ...barbearia, ativa: false });
+  verificar('não deixa desativar uma barbearia com marcações por realizar', r.estado === 409 && r.dados?.erro === 'barbearia_com_marcacoes', r);
+  r = await admin('PUT', `/admin/barbearias/${barbearia.id_barbearia}`, { ...barbearia, hora_abertura: '12:00' });
+  verificar('não deixa encurtar o horário da barbearia por cima de marcações ou horários', r.estado === 409, r);
+  r = await admin('PUT', `/admin/barbearias/${barbearia.id_barbearia}`, { ...barbearia, hora_fecho: '08:00' });
+  verificar('fecho antes da abertura dá 400', r.estado === 400 && r.dados?.erro === 'horario_barbearia_invertido', r);
+  await cliente('POST', `/marcacoes/${idMarcacaoAdmin}/cancelar`);
+  r = await admin('GET', '/admin/atividade?acao=servico_criado');
+  verificar('o registo de atividade filtra por ação e inclui o serviço criado', r.estado === 200 && r.dados.linhas.every((l) => l.acao === 'servico_criado') && r.dados.linhas.some((l) => (l.detalhe || '').includes(nomeServico)), r.dados?.total);
+  r = await admin('GET', '/gestao/servicos?barbearia=999999');
+  verificar('admin com barbearia inexistente dá 404', r.estado === 404, r);
+  const servicosGestor = await gestor('GET', '/gestao/servicos');
+  r = await gestor('GET', '/gestao/servicos?barbearia=2');
+  verificar('o gestor não consegue trocar de barbearia com ?barbearia=', JSON.stringify(r.dados) === JSON.stringify(servicosGestor.dados), null);
 
   console.log(`\n${total - falhas}/${total} verificações passaram.`);
   console.log('Nota: o teste deixa na base de dados uma conta nova e marcações canceladas; voltar a importar 03_seed.sql repõe os dados.');

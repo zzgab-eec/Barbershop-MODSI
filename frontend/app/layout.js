@@ -1,5 +1,7 @@
 import './globals.css';
+import { cookies } from 'next/headers';
 import { FornecedorIdioma } from '@/lib/i18n';
+import { FornecedorSessao } from '@/lib/sessao';
 import Cabecalho from '@/components/Cabecalho';
 import Rodape from '@/components/Rodape';
 
@@ -11,17 +13,22 @@ export const metadata = {
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#121417',
+  themeColor: '#0b0c0c',
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const guardado = (await cookies()).get('lang')?.value;
+  const idioma = guardado === 'en' ? 'en' : 'pt';
+
   return (
-    <html lang="pt">
+    <html lang={idioma}>
       <body>
-        <FornecedorIdioma>
-          <Cabecalho />
-          <main>{children}</main>
-          <Rodape />
+        <FornecedorIdioma idiomaInicial={idioma}>
+          <FornecedorSessao>
+            <Cabecalho />
+            <main>{children}</main>
+            <Rodape />
+          </FornecedorSessao>
         </FornecedorIdioma>
       </body>
     </html>

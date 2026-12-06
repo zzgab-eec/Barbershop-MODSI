@@ -18,7 +18,8 @@ CREATE TABLE utilizador (
   criado_em      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT uq_utilizador_email     UNIQUE (email),
   CONSTRAINT uq_utilizador_google_id UNIQUE (google_id),
-  CONSTRAINT chk_utilizador_login    CHECK (password_hash IS NOT NULL OR google_id IS NOT NULL)
+  CONSTRAINT chk_utilizador_login    CHECK (password_hash IS NOT NULL OR google_id IS NOT NULL),
+  INDEX idx_utilizador_perfil (perfil, ativo)
 ) ENGINE=InnoDB;
 
 CREATE TABLE barbearia (
@@ -115,7 +116,8 @@ CREATE TABLE marcacao (
   CONSTRAINT chk_marc_duracao   CHECK (duracao_min BETWEEN 10 AND 180),
   CONSTRAINT chk_marc_intervalo CHECK (fim > inicio),
   INDEX idx_marcacao_agenda  (id_barbeiro, inicio),
-  INDEX idx_marcacao_cliente (id_cliente, inicio)
+  INDEX idx_marcacao_cliente (id_cliente, inicio),
+  INDEX idx_marcacao_inicio  (inicio)
 ) ENGINE=InnoDB;
 
 CREATE TABLE diario_atendimento (
@@ -148,7 +150,8 @@ CREATE TABLE log_atividade (
   ip             VARCHAR(45)  NULL,
   data           TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_log_utilizador FOREIGN KEY (id_utilizador) REFERENCES utilizador(id_utilizador) ON DELETE SET NULL,
-  INDEX idx_log_data (data)
+  INDEX idx_log_data (data),
+  INDEX idx_log_acao (acao, data)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS sessions (

@@ -23,12 +23,15 @@ async function paraMarcacao(idServico, idBarbeiro, idCliente, ligacao = pool) {
             s.duracao_base_min,
             dc.duracao_min AS duracao_personalizada
      FROM servico s
-     JOIN barbeiro b ON b.id_barbearia = s.id_barbearia
+     JOIN barbeiro b    ON b.id_barbearia = s.id_barbearia
+     JOIN utilizador ub ON ub.id_utilizador = b.id_utilizador
+     JOIN barbearia ba  ON ba.id_barbearia = b.id_barbearia
      LEFT JOIN duracao_cliente dc
             ON dc.id_servico = s.id_servico
            AND dc.id_barbeiro = b.id_barbeiro
            AND dc.id_cliente = ?
-     WHERE s.id_servico = ? AND b.id_barbeiro = ? AND s.ativo = TRUE AND b.ativo = TRUE`,
+     WHERE s.id_servico = ? AND b.id_barbeiro = ?
+       AND s.ativo = TRUE AND b.ativo = TRUE AND ub.ativo = TRUE AND ba.ativa = TRUE`,
     [idCliente ?? 0, idServico, idBarbeiro]
   );
   const s = linhas[0];
