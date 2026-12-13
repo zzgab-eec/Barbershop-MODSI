@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
@@ -150,10 +150,83 @@ function CartaoMarcacao({ marcacao, onAlterada, onDesatualizada, onSessaoTermina
   );
 }
 
-function TabelaHistorico({ linhas, total }) {
+function Estrelas({ valor }) {
+  const t = useT();
+  return (
+    <span className="estrelas" aria-label={t('avaliacao.valor', { n: valor })} title={t('avaliacao.valor', { n: valor })}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <span key={n} aria-hidden="true" className={n <= valor ? 'estrelaCheia' : 'estrelaVazia'}>★</span>
+      ))}
+    </span>
+  );
+}
+
+function FormularioAvaliacao({ marcacao, onAvaliada, onFechar }) {
+  const t = useT();
+  const [classificacao, setClassificacao] = useState(0);
+  const [comentario, setComentario] = useState('');
+  const [erro, setErro] = useState('');
+  const [aEnviar, setAEnviar] = useState(false);
+
+  async function enviar(e) {
+    e.preventDefault();
+    if (!classificacao) {
+      setErro(t('avaliacao.escolheEstrelas'));
+      return;
+    }
+    setErro('');
+    setAEnviar(true);
+    try {
+      await api(`/marcacoes/${marcacao.id_marcacao}/avaliar`, {
+        metodo: 'POST',
+        corpo: { classificacao, comentario: comentario.trim() || null },
+      });
+      onAvaliada(t('avaliacao.obrigado'));
+    } catch (falha) {
+      setErro(mensagemErro(t, falha));
+      setAEnviar(false);
+    }
+  }
+
+  return (
+    <form className="painelAlteracao formulario" onSubmit={enviar}>
+      <p className="tituloAlteracao">{t('avaliacao.titulo', { servico: marcacao.servico, barbeiro: marcacao.barbeiro })}</p>
+      <div className="seletorEstrelas" role="radiogroup" aria-label={t('avaliacao.classificacao')}>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <button
+            key={n}
+            type="button"
+            role="radio"
+            aria-checked={classificacao === n}
+            aria-label={t('avaliacao.valor', { n })}
+            className={n <= classificacao ? 'estrelaCheia' : 'estrelaVazia'}
+            onClick={() => {
+              setErro('');
+              setClassificacao(n);
+            }}
+          >
+            ★
+          </button>
+        ))}
+      </div>
+      <label className="campo">
+        <span>{t('avaliacao.comentario')}</span>
+        <textarea value={comentario} maxLength={500} placeholder={t('avaliacao.comentarioExemplo')} onChange={(e) => setComentario(e.target.value)} />
+      </label>
+      {erro && <p className="mensagemErro" role="alert">{erro}</p>}
+      <div className="acoes semMargem">
+        <button type="submit" className="botao" disabled={aEnviar}>{aEnviar ? t('geral.aEnviar') : t('avaliacao.enviar')}</button>
+        <button type="button" className="botao botaoSecundario" disabled={aEnviar} onClick={onFechar}>{t('conta.voltar')}</button>
+      </div>
+    </form>
+  );
+}
+
+function TabelaHistorico({ linhas, total, onAvaliada }) {
   const t = useT();
   const { idioma } = useIdioma();
   const [visiveis, setVisiveis] = useState(LINHAS_POR_PAGINA);
+  const [aAvaliar, setAAvaliar] = useState(null);
   const precos = formatoPreco(idioma);
 
   if (linhas.length === 0) return <p className="aviso">{t('conta.semHistorico')}</p>;
@@ -171,17 +244,48 @@ function TabelaHistorico({ linhas, total }) {
               <th scope="col">{t('conta.colBarbeiro')}</th>
               <th scope="col" className="numero">{t('conta.colPreco')}</th>
               <th scope="col">{t('conta.colEstado')}</th>
+              <th scope="col">{t('avaliacao.coluna')}</th>
             </tr>
           </thead>
           <tbody>
             {mostradas.map((m) => (
-              <tr key={m.id_marcacao}>
-                <td>{formatarDataCurta(m.inicio, idioma)}</td>
-                <td>{m.servico}</td>
-                <td>{m.barbeiro}</td>
-                <td className="numero">{precos.format(m.preco)}</td>
-                <td><span className={`estado estado-${m.estado}`}>{t(`estado.${m.estado}`)}</span></td>
-              </tr>
+              <Fragment key={m.id_marcacao}>
+                <tr>
+                  <td>{formatarDataCurta(m.inicio, idioma)}</td>
+                  <td>{m.servico}</td>
+                  <td>{m.barbeiro}</td>
+                  <td className="numero">{precos.format(m.preco)}</td>
+                  <td><span className={`estado estado-${m.estado}`}>{t(`estado.${m.estado}`)}</span></td>
+                  <td>
+                    {m.avaliacao ? (
+                      <>
+                        <Estrelas valor={m.avaliacao} />
+                        {m.comentario_avaliacao && <span className="textoSuave celulaSecundaria celulaDetalhe">“{m.comentario_avaliacao}”</span>}
+                      </>
+                    ) : m.estado === 'concluida' && aAvaliar !== m.id_marcacao ? (
+                      <button type="button" className="botao botaoSecundario botaoPequeno" onClick={() => setAAvaliar(m.id_marcacao)}>
+                        {t('avaliacao.avaliar')}
+                      </button>
+                    ) : (
+                      <span className="textoSuave">—</span>
+                    )}
+                  </td>
+                </tr>
+                {aAvaliar === m.id_marcacao && (
+                  <tr className="linhaFormulario">
+                    <td colSpan={6}>
+                      <FormularioAvaliacao
+                        marcacao={m}
+                        onFechar={() => setAAvaliar(null)}
+                        onAvaliada={(texto) => {
+                          setAAvaliar(null);
+                          onAvaliada(texto);
+                        }}
+                      />
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
             ))}
           </tbody>
         </table>
@@ -270,7 +374,14 @@ function AreaCliente({ utilizador, onSessaoTerminada }) {
 
         <section className="blocoConta" aria-labelledby="titulo-historico">
           <h2 id="titulo-historico">{t('conta.historico')}</h2>
-          <TabelaHistorico linhas={historico} total={marcacoes.dados?.historico_total ?? historico.length} />
+          <TabelaHistorico
+            linhas={historico}
+            total={marcacoes.dados?.historico_total ?? historico.length}
+            onAvaliada={(texto) => {
+              setAvisoDesatualizada('');
+              aposAlteracao(texto);
+            }}
+          />
         </section>
       </EstadoCarregamento>
     </div>

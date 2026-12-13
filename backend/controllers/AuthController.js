@@ -153,4 +153,4 @@ async function sair(req, res, next) {
   }
 }
 
-module.exports = { registo, login, google, eu, sair };
+module.exports = { registo, login, google, eu, sair, sessaoPublica, lerPassword, CUSTO_BCRYPT, TELEFONE };

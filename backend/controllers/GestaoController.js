@@ -1,6 +1,7 @@
 const bcrypt = require('bcryptjs');
 const pool = require('../config/db');
 const Gestao = require('../models/Gestao');
+const Admin = require('../models/Admin');
 const { registarAtividade } = require('../models/Atividade');
 const { erroHttp, idPositivo } = require('../middlewares/erros');
 const { lerData, textoOpcional, idiomaDoPedido } = require('../utils/validar');
@@ -8,6 +9,7 @@ const { lerPagina, resposta } = require('../utils/paginacao');
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TELEFONE = /^\+?[0-9 ]{9,20}$/;
+const HORA = /^([01]\d|2[0-3]):([0-5]\d)$/;
 const ESTADOS = ['confirmada', 'concluida', 'cancelada', 'falta', 'por_fechar'];
 
 function textoObrigatorio(valor, minimo, maximo, codigo) {
@@ -62,6 +64,50 @@ async function emTransacao(trabalho) {
     throw erro;
   } finally {
     ligacao.release();
+  }
+}
+
+function lerHora(valor) {
+  if (typeof valor !== 'string' || !HORA.test(valor) || Number(valor.slice(3)) % 15 !== 0) throw erroHttp(400, 'horario_invalido');
+  return valor;
+}
+
+async function obterBarbearia(req, res, next) {
+  try {
+    const barbearia = await Gestao.barbearia(req.idBarbearia);
+    if (!barbearia) throw erroHttp(404, 'barbearia_inexistente');
+    res.json(barbearia);
+  } catch (erro) {
+    next(erro);
+  }
+}
+
+async function atualizarBarbearia(req, res, next) {
+  try {
+    const dados = {
+      nome: textoObrigatorio(req.body?.nome, 2, 100, 'nome_invalido'),
+      morada: textoOpcional(req.body?.morada, 200, 'morada_invalida'),
+      telefone: lerTelefone(req.body?.telefone),
+      hora_abertura: lerHora(req.body?.hora_abertura),
+      hora_fecho: lerHora(req.body?.hora_fecho),
+    };
+    if (dados.hora_fecho <= dados.hora_abertura) throw erroHttp(400, 'horario_barbearia_invertido');
+    const conflitos = await Admin.conflitosBarbearia(req.idBarbearia, { ...dados, ativa: true });
+    if (conflitos.marcacoes > 0) {
+      const erro = erroHttp(409, 'barbearia_horario_com_marcacoes');
+      erro.detalhes = { marcacoes: conflitos.marcacoes };
+      throw erro;
+    }
+    if (conflitos.blocos > 0) {
+      const erro = erroHttp(409, 'barbearia_horario_com_blocos');
+      erro.detalhes = { blocos: conflitos.blocos };
+      throw erro;
+    }
+    if (!(await Gestao.atualizarBarbearia(req.idBarbearia, dados))) throw erroHttp(404, 'barbearia_inexistente');
+    await registarAtividade(req, 'barbearia_alterada', `#${req.idBarbearia} ${dados.nome}`);
+    res.json(await Gestao.barbearia(req.idBarbearia));
+  } catch (erro) {
+    next(erro);
   }
 }
 
@@ -189,6 +235,8 @@ async function estatisticas(req, res, next) {
 }
 
 module.exports = {
+  obterBarbearia,
+  atualizarBarbearia,
   listarServicos,
   criarServico,
   atualizarServico,

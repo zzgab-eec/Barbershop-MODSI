@@ -40,6 +40,12 @@ export default function Cabecalho() {
             </Link>
           )}
           {utilizador && (
+            <Link href="/perfil" className="botao botaoSecundario" aria-label={t('nav.perfil')} title={t('nav.perfil')}>
+              <span className="textoLongo">{t('nav.perfil')}</span>
+              <span className="textoCurto" aria-hidden="true">{utilizador.nome.charAt(0).toUpperCase()}</span>
+            </Link>
+          )}
+          {utilizador && (
             <button type="button" className="botao botaoSecundario" onClick={sair}>
               {t('nav.sair')}
             </button>

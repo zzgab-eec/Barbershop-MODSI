@@ -70,6 +70,19 @@ async function cancelar(req, res, next) {
   }
 }
 
+async function avaliar(req, res, next) {
+  try {
+    const idMarcacao = idPositivo(req.params.idMarcacao, 'marcacao_invalida');
+    const classificacao = req.body?.classificacao;
+    if (!Number.isInteger(classificacao) || classificacao < 1 || classificacao > 5) throw erroHttp(400, 'classificacao_invalida');
+    const comentario = textoOpcional(req.body?.comentario, 500, 'comentario_invalido');
+    await Marcacao.avaliar(req, idMarcacao, { classificacao, comentario });
+    res.status(201).json({ id_marcacao: idMarcacao, classificacao, comentario });
+  } catch (erro) {
+    next(erro);
+  }
+}
+
 async function minhas(req, res, next) {
   try {
     res.json(await Marcacao.doCliente(req.utilizador.id_utilizador, idiomaDoPedido(req)));
@@ -78,4 +91,4 @@ async function minhas(req, res, next) {
   }
 }
 
-module.exports = { concluir, falta, criar, reagendar, cancelar, minhas };
+module.exports = { concluir, falta, criar, reagendar, cancelar, avaliar, minhas };

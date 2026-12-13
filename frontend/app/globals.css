@@ -1875,3 +1875,187 @@ select:focus-visible {
     overflow-x: visible;
   }
 }
+
+.alternarVista {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.semanaGrelha {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.semanaDia {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  min-height: 180px;
+}
+
+.semanaHoje {
+  border-color: var(--destaque);
+}
+
+.semanaCabecalho {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--texto-suave);
+  font: inherit;
+  font-size: 0.8rem;
+  text-transform: capitalize;
+  cursor: pointer;
+}
+
+.semanaCabecalho strong {
+  color: var(--texto);
+  font-size: 1.3rem;
+}
+
+.semanaCabecalho:hover,
+.semanaCabecalho:focus-visible {
+  background: var(--destaque-fundo);
+}
+
+.semanaVazio {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.semanaLista {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.semanaMarcacao {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--linha);
+  border-left: 3px solid var(--destaque);
+  border-radius: 8px;
+  background: var(--fundo-alt);
+  color: var(--texto);
+  font: inherit;
+  font-size: 0.8rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.semanaMarcacao:hover,
+.semanaMarcacao:focus-visible {
+  border-color: var(--linha-forte);
+}
+
+.semanaMarcacao.estado-concluida {
+  border-left-color: var(--texto-suave);
+}
+
+.semanaMarcacao.estado-falta {
+  border-left-color: var(--erro);
+}
+
+.semanaMarcacao .estado {
+  margin-top: 4px;
+  font-size: 0.7rem;
+}
+
+.estrelas {
+  display: inline-flex;
+  gap: 1px;
+  white-space: nowrap;
+}
+
+.estrelaCheia {
+  color: var(--destaque-forte);
+}
+
+.estrelaVazia {
+  color: var(--linha-forte);
+}
+
+.seletorEstrelas {
+  display: flex;
+  gap: 4px;
+}
+
+.seletorEstrelas button {
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  font-size: 1.8rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.seletorEstrelas button:focus-visible {
+  outline: 2px solid var(--destaque);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.linhaFormulario td {
+  background: var(--fundo-alt);
+}
+
+.pilhaPerfil {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 24px;
+}
+
+.pilhaPerfil h2 {
+  margin: 0;
+  font-family: var(--fonte-titulos);
+  font-size: 1.3rem;
+}
+
+.seletorPerfil {
+  min-height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--linha-forte);
+  border-radius: 8px;
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  font-size: 0.85rem;
+  color-scheme: dark;
+}
+
+@media (max-width: 860px) {
+  .semanaGrelha {
+    grid-template-columns: 1fr;
+  }
+
+  .semanaDia {
+    min-height: 0;
+  }
+
+  .semanaCabecalho {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  .semanaCabecalho strong {
+    font-size: 1rem;
+  }
+}

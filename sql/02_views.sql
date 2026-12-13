@@ -56,7 +56,7 @@ JOIN (
       GROUP BY id_barbeiro
      ) h ON h.id_barbeiro = b.id_barbeiro
 WHERE m.estado IN ('confirmada', 'concluida')
-GROUP BY b.id_barbeiro, b.id_barbearia, u.nome, YEARWEEK(m.inicio, 3), h.minutos_disponiveis;
+GROUP BY b.id_barbeiro, b.id_barbearia, u.nome, semana, h.minutos_disponiveis;
 
 CREATE OR REPLACE VIEW v_servicos_populares AS
 SELECT s.id_servico,

@@ -14,6 +14,7 @@ const ligacoes = [
   { href: '/gestao/marcacoes', chave: 'gestao.menu.marcacoes' },
   { href: '/gestao/servicos', chave: 'gestao.menu.servicos' },
   { href: '/gestao/barbeiros', chave: 'gestao.menu.barbeiros' },
+  { href: '/gestao/barbearia', chave: 'gestao.menu.barbearia' },
   { href: '/barbeiro', chave: 'gestao.menu.agendas', externa: true },
 ];
 
