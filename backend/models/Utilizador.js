@@ -69,4 +69,33 @@ async function ligarGoogle(idUtilizador, googleId) {
   );
 }
 
-module.exports = { sessaoPorId, paraLogin, porGoogleId, criarLocal, criarGoogle, ligarGoogle };
+async function atualizarDados(idUtilizador, { nome, telefone, idioma }) {
+  await pool.execute(
+    'UPDATE utilizador SET nome = ?, telefone = ?, idioma = ? WHERE id_utilizador = ?',
+    [nome, telefone, idioma, idUtilizador]
+  );
+}
+
+async function credenciais(idUtilizador) {
+  const [linhas] = await pool.execute(
+    'SELECT password_hash, google_id FROM utilizador WHERE id_utilizador = ?',
+    [idUtilizador]
+  );
+  return linhas[0] || null;
+}
+
+async function definirPassword(idUtilizador, passwordHash) {
+  await pool.execute('UPDATE utilizador SET password_hash = ? WHERE id_utilizador = ?', [passwordHash, idUtilizador]);
+}
+
+module.exports = {
+  sessaoPorId,
+  paraLogin,
+  porGoogleId,
+  criarLocal,
+  criarGoogle,
+  ligarGoogle,
+  atualizarDados,
+  credenciais,
+  definirPassword,
+};

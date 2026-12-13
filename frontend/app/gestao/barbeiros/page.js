@@ -83,13 +83,13 @@ function CartaoBarbeiro({ barbeiro, onGuardado }) {
   const router = useRouter();
   const { caminho } = useGestao();
 
-  function verAgenda() {
+  function abrirArea(destino) {
     try {
       sessionStorage.setItem('barberflow.barbeiroAtivo', String(barbeiro.id_barbeiro));
     } catch {
       return;
     }
-    router.push('/barbeiro');
+    router.push(destino);
   }
   const [aEditar, setAEditar] = useState(false);
   const [campos, setCampos] = useState({
@@ -170,7 +170,10 @@ function CartaoBarbeiro({ barbeiro, onGuardado }) {
         <div className="acoes semMargem">
           <button type="button" className="botao botaoSecundario" onClick={() => setAEditar(true)}>{t('gestao.editar')}</button>
           {barbeiro.ativo && (
-            <button type="button" className="botao botaoSecundario" onClick={verAgenda}>{t('gestao.barbeiros.verAgenda')}</button>
+            <>
+              <button type="button" className="botao botaoSecundario" onClick={() => abrirArea('/barbeiro')}>{t('gestao.barbeiros.verAgenda')}</button>
+              <button type="button" className="botao botaoSecundario" onClick={() => abrirArea('/barbeiro/horario')}>{t('gestao.barbeiros.horario')}</button>
+            </>
           )}
         </div>
       )}

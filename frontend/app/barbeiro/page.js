@@ -8,7 +8,7 @@ import { useApi } from '@/lib/useApi';
 import { useBarbeiroAtivo } from '@/lib/barbeiro';
 import { ERROS_DE_ESTADO_ANTIGO, mensagemErro } from '@/lib/erros';
 import { formatoPreco } from '@/lib/formatos';
-import { formatarData, formatarDiaLongo, hojeISO, somarDias } from '@/lib/datas';
+import { formatarData, formatarDiaLongo, hojeISO, partesDia, somarDias } from '@/lib/datas';
 import EstadoCarregamento from '@/components/EstadoCarregamento';
 
 const DIARIO_VAZIO = { descricao: '', produtos_usados: '', observacoes: '' };
@@ -182,13 +182,71 @@ function CartaoAgenda({ marcacao, precos, onAlterada, onDesatualizada }) {
   );
 }
 
+function segundaFeira(iso) {
+  const [ano, mes, dia] = iso.split('-').map(Number);
+  const diaSemana = new Date(ano, mes - 1, dia).getDay();
+  return somarDias(iso, diaSemana === 0 ? -6 : 1 - diaSemana);
+}
+
+function AgendaSemana({ semana, hoje, onAbrirDia }) {
+  const t = useT();
+  const { idioma } = useIdioma();
+  const ativas = semana.dias.flatMap((d) => d.marcacoes).filter((m) => !['falta', 'cancelada'].includes(m.estado));
+  const minutos = ativas.reduce((total, m) => total + m.duracao_min, 0);
+
+  return (
+    <>
+      <p className="textoSuave margemBaixo">
+        {t('barbeiro.semana.resumo', { n: ativas.length, horas: `${Math.floor(minutos / 60)}h${String(minutos % 60).padStart(2, '0')}` })}
+      </p>
+      <div className="semanaGrelha">
+        {semana.dias.map((dia) => {
+          const partes = partesDia(dia.data, idioma);
+          return (
+            <section key={dia.data} className={`cartao semanaDia${dia.data === hoje ? ' semanaHoje' : ''}`} aria-label={formatarData(dia.data, idioma)}>
+              <button type="button" className="semanaCabecalho" onClick={() => onAbrirDia(dia.data)} title={t('barbeiro.semana.abrirDia')}>
+                <span>{partes.semana}</span>
+                <strong>{partes.dia}</strong>
+                <span>{partes.mes}</span>
+              </button>
+              {dia.marcacoes.length === 0 ? (
+                <p className="semanaVazio">{t('barbeiro.semana.livre')}</p>
+              ) : (
+                <ol className="semanaLista">
+                  {dia.marcacoes.map((m) => {
+                    const estado = m.estado === 'confirmada' && m.comecou ? 'por_fechar' : m.estado;
+                    return (
+                      <li key={m.id_marcacao}>
+                        <button type="button" className={`semanaMarcacao estado-${estado}`} onClick={() => onAbrirDia(dia.data)}>
+                          <strong>{m.hora_inicio}–{m.hora_fim}</strong>
+                          <span>{m.cliente}</span>
+                          <span className="textoSuave">{m.servico}</span>
+                          <span className={`estado estado-${estado}`}>{t(`estado.${estado}`)}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+            </section>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
 export default function AgendaBarbeiro() {
   const t = useT();
   const { idioma } = useIdioma();
   const { idBarbeiro, nome } = useBarbeiroAtivo();
   const [data, setData] = useState(hojeISO());
   const [mensagem, setMensagem] = useState('');
-  const agenda = useApi(`/barbeiros/${idBarbeiro}/agenda?data=${data}&lang=${idioma}`);
+  const [vista, setVista] = useState('dia');
+  const inicioSemana = segundaFeira(data);
+  const agenda = useApi(vista === 'dia' ? `/barbeiros/${idBarbeiro}/agenda?data=${data}&lang=${idioma}` : null);
+  const semana = useApi(vista === 'semana' ? `/barbeiros/${idBarbeiro}/agenda?semana=${inicioSemana}&lang=${idioma}` : null);
+  const daSemana = semana.dados?.inicio === inicioSemana ? semana.dados : null;
   const precos = formatoPreco(idioma);
   const doDia = agenda.dados?.data === data ? agenda.dados : null;
   const marcacoes = doDia?.marcacoes ?? [];
@@ -198,24 +256,52 @@ export default function AgendaBarbeiro() {
     setData(novo);
   }
 
+  function abrirDia(dia) {
+    setVista('dia');
+    mudarDia(dia);
+  }
+
+  const passo = vista === 'semana' ? 7 : 1;
+
   return (
     <>
       <div className="painelTopo">
         <div>
-          <h1>{t('barbeiro.agenda.titulo')}</h1>
-          <p className="painelData">{formatarDiaLongo(data, idioma)} · {nome}</p>
+          <h1>{t(vista === 'semana' ? 'barbeiro.semana.titulo' : 'barbeiro.agenda.titulo')}</h1>
+          <p className="painelData">
+            {vista === 'semana'
+              ? t('barbeiro.semana.intervalo', { de: formatarData(inicioSemana, idioma), ate: formatarData(somarDias(inicioSemana, 6), idioma) })
+              : formatarDiaLongo(data, idioma)}{' '}
+            · {nome}
+          </p>
+        </div>
+        <div className="alternarVista" role="group" aria-label={t('barbeiro.semana.vista')}>
+          {['dia', 'semana'].map((v) => (
+            <button
+              key={v}
+              type="button"
+              className={`botao botaoPequeno${vista === v ? '' : ' botaoSecundario'}`}
+              aria-pressed={vista === v}
+              onClick={() => {
+                setMensagem('');
+                setVista(v);
+              }}
+            >
+              {t(`barbeiro.semana.${v}`)}
+            </button>
+          ))}
         </div>
       </div>
 
       <div className="navegacaoDias">
-        <button type="button" className="botao botaoSecundario" onClick={() => mudarDia(somarDias(data, -1))}>
-          ‹ {t('barbeiro.agenda.anterior')}
+        <button type="button" className="botao botaoSecundario" onClick={() => mudarDia(somarDias(data, -passo))}>
+          ‹ {t(vista === 'semana' ? 'barbeiro.semana.anterior' : 'barbeiro.agenda.anterior')}
         </button>
         <button type="button" className="botao botaoSecundario" onClick={() => mudarDia(hojeISO())}>
-          {t('barbeiro.agenda.hoje')}
+          {t(vista === 'semana' ? 'barbeiro.semana.esta' : 'barbeiro.agenda.hoje')}
         </button>
-        <button type="button" className="botao botaoSecundario" onClick={() => mudarDia(somarDias(data, 1))}>
-          {t('barbeiro.agenda.seguinte')} ›
+        <button type="button" className="botao botaoSecundario" onClick={() => mudarDia(somarDias(data, passo))}>
+          {t(vista === 'semana' ? 'barbeiro.semana.seguinte' : 'barbeiro.agenda.seguinte')} ›
         </button>
         <input
           type="date"
@@ -228,7 +314,13 @@ export default function AgendaBarbeiro() {
 
       {mensagem && <p className="mensagemSucesso margemBaixo" role="status">{mensagem}</p>}
 
-      {doDia?.por_fechar_antes > 0 && (
+      {vista === 'semana' && (
+        <EstadoCarregamento aCarregar={semana.aCarregar && !daSemana} erro={!daSemana && semana.erro} onTentar={semana.recarregar}>
+          {daSemana && <AgendaSemana semana={daSemana} hoje={hojeISO()} onAbrirDia={abrirDia} />}
+        </EstadoCarregamento>
+      )}
+
+      {vista === 'dia' && doDia?.por_fechar_antes > 0 && (
         <div className="aviso avisoPorFechar margemBaixo" role="status">
           <p className="avisoTexto">{t('barbeiro.agenda.porFecharAntes', { n: doDia.por_fechar_antes })}</p>
           <button type="button" className="botao botaoSecundario" onClick={() => mudarDia(doDia.ultimo_por_fechar)}>
@@ -237,46 +329,48 @@ export default function AgendaBarbeiro() {
         </div>
       )}
 
-      <EstadoCarregamento
-        aCarregar={agenda.aCarregar && agenda.dados?.data !== data}
-        erro={agenda.erro}
-        onTentar={agenda.recarregar}
-      >
-        <Resumo marcacoes={marcacoes} t={t} precos={precos} />
+      {vista === 'dia' && (
+        <EstadoCarregamento
+          aCarregar={agenda.aCarregar && agenda.dados?.data !== data}
+          erro={agenda.erro}
+          onTentar={agenda.recarregar}
+        >
+          <Resumo marcacoes={marcacoes} t={t} precos={precos} />
 
-        {marcacoes.length === 0 ? (
-          <div className="aviso" role="status">
-            <p className="avisoTexto">{t('barbeiro.agenda.semMarcacoes')}</p>
-            <div className="acoes semMargem">
-              {doDia?.dia_anterior && (
-                <button type="button" className="botao botaoSecundario" onClick={() => mudarDia(doDia.dia_anterior)}>
-                  ‹ {formatarData(doDia.dia_anterior, idioma)}
-                </button>
-              )}
-              {doDia?.proximo_dia && (
-                <button type="button" className="botao botaoSecundario" onClick={() => mudarDia(doDia.proximo_dia)}>
-                  {t('barbeiro.agenda.proximoDia', { dia: formatarData(doDia.proximo_dia, idioma) })} ›
-                </button>
-              )}
+          {marcacoes.length === 0 ? (
+            <div className="aviso" role="status">
+              <p className="avisoTexto">{t('barbeiro.agenda.semMarcacoes')}</p>
+              <div className="acoes semMargem">
+                {doDia?.dia_anterior && (
+                  <button type="button" className="botao botaoSecundario" onClick={() => mudarDia(doDia.dia_anterior)}>
+                    ‹ {formatarData(doDia.dia_anterior, idioma)}
+                  </button>
+                )}
+                {doDia?.proximo_dia && (
+                  <button type="button" className="botao botaoSecundario" onClick={() => mudarDia(doDia.proximo_dia)}>
+                    {t('barbeiro.agenda.proximoDia', { dia: formatarData(doDia.proximo_dia, idioma) })} ›
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
-        ) : (
-          <ol className="agenda">
-            {marcacoes.map((m) => (
-              <CartaoAgenda
-                key={`${m.id_marcacao}-${m.estado}`}
-                marcacao={m}
-                precos={precos}
-                onAlterada={(texto) => {
-                  setMensagem(texto);
-                  agenda.recarregar();
-                }}
-                onDesatualizada={agenda.recarregar}
-              />
-            ))}
-          </ol>
-        )}
-      </EstadoCarregamento>
+          ) : (
+            <ol className="agenda">
+              {marcacoes.map((m) => (
+                <CartaoAgenda
+                  key={`${m.id_marcacao}-${m.estado}`}
+                  marcacao={m}
+                  precos={precos}
+                  onAlterada={(texto) => {
+                    setMensagem(texto);
+                    agenda.recarregar();
+                  }}
+                  onDesatualizada={agenda.recarregar}
+                />
+              ))}
+            </ol>
+          )}
+        </EstadoCarregamento>
+      )}
     </>
   );
 }

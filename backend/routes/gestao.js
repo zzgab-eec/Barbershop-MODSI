@@ -5,6 +5,8 @@ const { acessoGestao } = require('../middlewares/gestao');
 const router = express.Router();
 
 router.use(acessoGestao);
+router.get('/barbearia', GestaoController.obterBarbearia);
+router.put('/barbearia', GestaoController.atualizarBarbearia);
 router.get('/estatisticas', GestaoController.estatisticas);
 router.get('/marcacoes', GestaoController.listarMarcacoes);
 router.get('/servicos', GestaoController.listarServicos);

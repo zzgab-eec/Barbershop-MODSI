@@ -196,19 +196,16 @@ async function estatisticas(idBarbearia, idioma) {
   );
   const [ocupacao] = await pool.execute(
     `SELECT u.nome AS barbeiro,
-            ROUND(100 * COALESCE(SUM(m.duracao_min), 0) / NULLIF(4 * h.minutos, 0), 1) AS ocupacao_pct
+            ROUND(COALESCE(SUM(o.ocupacao_pct), 0) / 4, 1) AS ocupacao_pct
      FROM barbeiro b
      JOIN utilizador u ON u.id_utilizador = b.id_utilizador
-     JOIN (SELECT id_barbeiro, SUM(TIME_TO_SEC(TIMEDIFF(hora_fim, hora_inicio))) / 60 AS minutos
-           FROM horario_barbeiro
-           GROUP BY id_barbeiro) h ON h.id_barbeiro = b.id_barbeiro
-     LEFT JOIN marcacao m
-            ON m.id_barbeiro = b.id_barbeiro
-           AND m.estado IN ('confirmada', 'concluida')
-           AND m.inicio >= CURDATE() - INTERVAL WEEKDAY(CURDATE()) DAY - INTERVAL 28 DAY
-           AND m.inicio <  CURDATE() - INTERVAL WEEKDAY(CURDATE()) DAY
+     LEFT JOIN v_ocupacao_barbeiro o
+            ON o.id_barbeiro = b.id_barbeiro
+           AND o.semana >= CONCAT(LEFT(YEARWEEK(CURDATE() - INTERVAL 28 DAY, 3), 4), '-', RIGHT(YEARWEEK(CURDATE() - INTERVAL 28 DAY, 3), 2))
+           AND o.semana <  CONCAT(LEFT(YEARWEEK(CURDATE(), 3), 4), '-', RIGHT(YEARWEEK(CURDATE(), 3), 2))
      WHERE b.id_barbearia = ? AND b.ativo = TRUE AND u.ativo = TRUE
-     GROUP BY b.id_barbeiro, u.nome, h.minutos
+       AND EXISTS (SELECT 1 FROM horario_barbeiro h WHERE h.id_barbeiro = b.id_barbeiro)
+     GROUP BY b.id_barbeiro, u.nome
      ORDER BY ocupacao_pct DESC, u.nome`,
     [idBarbearia]
   );
@@ -217,7 +214,7 @@ async function estatisticas(idBarbearia, idioma) {
      FROM marcacao m
      JOIN barbeiro b ON b.id_barbeiro = m.id_barbeiro
      WHERE b.id_barbearia = ? AND m.estado <> 'cancelada' AND m.inicio >= CURDATE() - INTERVAL 90 DAY AND m.inicio < CURDATE()
-     GROUP BY WEEKDAY(m.inicio)
+     GROUP BY dia_semana
      ORDER BY dia_semana`,
     [idBarbearia]
   );
@@ -246,7 +243,31 @@ async function estatisticas(idBarbearia, idioma) {
   };
 }
 
+async function barbearia(idBarbearia) {
+  const [linhas] = await pool.execute(
+    `SELECT id_barbearia, nome, morada, telefone,
+            TIME_FORMAT(hora_abertura, '%H:%i') AS hora_abertura,
+            TIME_FORMAT(hora_fecho, '%H:%i')    AS hora_fecho
+     FROM barbearia
+     WHERE id_barbearia = ?`,
+    [idBarbearia]
+  );
+  return linhas[0] || null;
+}
+
+async function atualizarBarbearia(idBarbearia, dados) {
+  const [resultado] = await pool.execute(
+    `UPDATE barbearia
+     SET nome = ?, morada = ?, telefone = ?, hora_abertura = ?, hora_fecho = ?
+     WHERE id_barbearia = ?`,
+    [dados.nome, dados.morada, dados.telefone, dados.hora_abertura, dados.hora_fecho, idBarbearia]
+  );
+  return resultado.affectedRows > 0;
+}
+
 module.exports = {
+  barbearia,
+  atualizarBarbearia,
   servicos,
   criarServico,
   atualizarServico,

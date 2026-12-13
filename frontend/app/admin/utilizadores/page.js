@@ -11,6 +11,62 @@ import EstadoCarregamento from '@/components/EstadoCarregamento';
 import Paginacao from '@/components/Paginacao';
 
 const PERFIS = ['cliente', 'barbeiro', 'gestor', 'admin'];
+const PERFIS_ATRIBUIVEIS = ['cliente', 'gestor', 'admin'];
+
+function CelulaPerfil({ u, proprio, onAlterado }) {
+  const t = useT();
+  const [perfil, setPerfil] = useState(u.perfil);
+  const [erro, setErro] = useState('');
+  const [aEnviar, setAEnviar] = useState(false);
+
+  if (proprio || u.perfil === 'barbeiro') {
+    return <span className="etiquetaPerfil">{t(`perfil.${u.perfil}`)}</span>;
+  }
+
+  async function guardar() {
+    setErro('');
+    setAEnviar(true);
+    try {
+      await api(`/admin/utilizadores/${u.id_utilizador}/perfil`, { metodo: 'PUT', corpo: { perfil } });
+      onAlterado(t('admin.utilizadores.perfilOk', { nome: u.nome, perfil: t(`perfil.${perfil}`) }));
+    } catch (falha) {
+      setErro(mensagemErro(t, falha));
+      setAEnviar(false);
+    }
+  }
+
+  return (
+    <>
+      <span className="acoesLinha">
+        <select
+          className="seletorPerfil"
+          value={perfil}
+          disabled={aEnviar}
+          aria-label={t('admin.utilizadores.perfilDe', { nome: u.nome })}
+          onChange={(e) => {
+            setErro('');
+            setPerfil(e.target.value);
+          }}
+        >
+          {PERFIS_ATRIBUIVEIS.map((p) => (
+            <option key={p} value={p}>{t(`perfil.${p}`)}</option>
+          ))}
+        </select>
+        {perfil !== u.perfil && (
+          <>
+            <button type="button" className="botao botaoPequeno" disabled={aEnviar} onClick={guardar}>
+              {aEnviar ? t('geral.aEnviar') : t('gestao.guardar')}
+            </button>
+            <button type="button" className="botao botaoSecundario botaoPequeno" disabled={aEnviar} onClick={() => setPerfil(u.perfil)}>
+              {t('gestao.cancelar')}
+            </button>
+          </>
+        )}
+      </span>
+      {erro && <span className="textoErro celulaSecundaria" role="alert">{erro}</span>}
+    </>
+  );
+}
 
 function LinhaUtilizador({ u, proprio, onAlterado }) {
   const t = useT();
@@ -38,7 +94,7 @@ function LinhaUtilizador({ u, proprio, onAlterado }) {
         {u.nome}
         <span className="textoSuave celulaSecundaria">{u.email}{u.com_google ? ' · Google' : ''}</span>
       </td>
-      <td><span className="etiquetaPerfil">{t(`perfil.${u.perfil}`)}</span></td>
+      <td><CelulaPerfil u={u} proprio={proprio} onAlterado={onAlterado} /></td>
       <td className="numero">{u.marcacoes}</td>
       <td>{formatarDataCurta(u.criado_em, idioma)}</td>
       <td>{u.ultimo_acesso ? formatarDataCurta(u.ultimo_acesso, idioma) : '—'}</td>
@@ -161,7 +217,7 @@ export default function UtilizadoresAdmin() {
                   <tbody>
                     {d.linhas.map((u) => (
                       <LinhaUtilizador
-                        key={`${u.id_utilizador}-${u.ativo}`}
+                        key={`${u.id_utilizador}-${u.ativo}-${u.perfil}`}
                         u={u}
                         proprio={u.id_utilizador === utilizador?.id_utilizador}
                         onAlterado={(texto) => {

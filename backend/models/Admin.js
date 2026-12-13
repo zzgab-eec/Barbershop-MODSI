@@ -23,7 +23,7 @@ async function resumo() {
             SUM(acao = 'login_falhado')            AS falhados
      FROM log_atividade
      WHERE data >= CURDATE() - INTERVAL 13 DAY
-     GROUP BY DATE(data)
+     GROUP BY dia
      ORDER BY dia`
   );
   const n = (v) => Number(v || 0);
@@ -123,6 +123,15 @@ async function conflitosBarbearia(idBarbearia, dados) {
     [idBarbearia, dados.hora_abertura, dados.hora_fecho]
   );
   return { marcacoes: Number(futuras.total), blocos: Number(blocos.total) };
+}
+
+async function definirPerfil(ligacao, idUtilizador, perfil) {
+  await ligacao.execute('UPDATE utilizador SET perfil = ? WHERE id_utilizador = ?', [perfil, idUtilizador]);
+}
+
+async function barbeariasDoGestor(ligacao, idUtilizador) {
+  const [[linha]] = await ligacao.execute('SELECT COUNT(*) AS total FROM barbearia WHERE id_gestor = ?', [idUtilizador]);
+  return Number(linha.total);
 }
 
 async function definirAtivo(ligacao, idUtilizador, ativo) {
@@ -229,6 +238,8 @@ module.exports = {
   marcacoesFuturasDoUtilizador,
   conflitosBarbearia,
   definirAtivo,
+  definirPerfil,
+  barbeariasDoGestor,
   barbearias,
   gestores,
   ehGestorAtivo,

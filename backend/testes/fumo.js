@@ -372,6 +372,86 @@ async function main() {
   r = await gestor('GET', '/gestao/servicos?barbearia=2');
   verificar('o gestor não consegue trocar de barbearia com ?barbearia=', JSON.stringify(r.dados) === JSON.stringify(servicosGestor.dados), null);
 
+  console.log('\nPerfil do utilizador');
+  r = await anonimo('PUT', '/eu/perfil', { nome: 'Sem Sessao', telefone: null, idioma: 'pt' });
+  verificar('sem sessão não se altera o perfil', r.estado === 401, r);
+  const euAntes = (await cliente('GET', '/auth/eu')).dados;
+  r = await cliente('PUT', '/eu/perfil', { nome: euAntes.nome, telefone: euAntes.telefone, idioma: 'en' });
+  verificar('o cliente altera o idioma preferido', r.estado === 200 && r.dados?.idioma === 'en' && r.dados?.nome === euAntes.nome, r);
+  r = await cliente('PUT', '/eu/perfil', { nome: 'X', telefone: null, idioma: 'pt' });
+  verificar('nome com 1 letra dá 400', r.estado === 400 && r.dados?.erro === 'nome_invalido', r);
+  r = await cliente('PUT', '/eu/perfil', { nome: euAntes.nome, telefone: 'abc', idioma: 'pt' });
+  verificar('telemóvel inválido dá 400', r.estado === 400 && r.dados?.erro === 'telefone_invalido', r);
+  r = await cliente('PUT', '/eu/perfil', { nome: euAntes.nome, telefone: euAntes.telefone, idioma: euAntes.idioma });
+  verificar('repõe os dados do cliente', r.estado === 200 && r.dados?.idioma === euAntes.idioma, r);
+  r = await cliente('GET', '/eu/perfil');
+  verificar('a conta local indica que tem palavra-passe', r.estado === 200 && r.dados?.tem_password === true, r);
+  r = await cliente('PUT', '/eu/password', { atual: 'errada123', nova: 'outraPassword123' });
+  verificar('palavra-passe atual errada dá 400', r.estado === 400 && r.dados?.erro === 'password_atual_errada', r);
+  r = await cliente('PUT', '/eu/password', { atual: PASSWORD_DEMO, nova: '123' });
+  verificar('nova palavra-passe fraca dá 400', r.estado === 400 && r.dados?.erro === 'password_fraca', r);
+  r = await cliente('PUT', '/eu/password', { atual: PASSWORD_DEMO, nova: PASSWORD_DEMO });
+  verificar('com a palavra-passe atual certa, altera', r.estado === 200, r);
+
+  console.log('\nAvaliação de atendimentos');
+  let minhasMarcacoes = (await cliente('GET', '/eu/marcacoes')).dados;
+  const porAvaliar = minhasMarcacoes.historico.find((m) => m.estado === 'concluida' && !m.avaliacao);
+  const cancelada = minhasMarcacoes.historico.find((m) => m.estado === 'cancelada');
+  verificar('o cliente tem um atendimento concluído por avaliar', Boolean(porAvaliar), null);
+  if (porAvaliar) {
+    r = await cliente('POST', `/marcacoes/${porAvaliar.id_marcacao}/avaliar`, { classificacao: 6 });
+    verificar('classificação fora de 1 a 5 dá 400', r.estado === 400 && r.dados?.erro === 'classificacao_invalida', r);
+    r = await gestor('POST', `/marcacoes/${porAvaliar.id_marcacao}/avaliar`, { classificacao: 5 });
+    verificar('só o cliente pode avaliar', r.estado === 403, r);
+    r = await cliente('POST', `/marcacoes/${porAvaliar.id_marcacao}/avaliar`, { classificacao: 5, comentario: 'Excelente corte' });
+    verificar('o cliente avalia um atendimento concluído', r.estado === 201 && r.dados?.classificacao === 5, r);
+    r = await cliente('POST', `/marcacoes/${porAvaliar.id_marcacao}/avaliar`, { classificacao: 4 });
+    verificar('não se avalia duas vezes', r.estado === 409 && r.dados?.erro === 'marcacao_ja_avaliada', r);
+    minhasMarcacoes = (await cliente('GET', '/eu/marcacoes')).dados;
+    const avaliada = minhasMarcacoes.historico.find((m) => m.id_marcacao === porAvaliar.id_marcacao);
+    verificar('a avaliação aparece no histórico', avaliada?.avaliacao === 5 && avaliada?.comentario_avaliacao === 'Excelente corte', avaliada);
+  }
+  if (cancelada) {
+    r = await cliente('POST', `/marcacoes/${cancelada.id_marcacao}/avaliar`, { classificacao: 3 });
+    verificar('uma marcação cancelada não se avalia', r.estado === 409 && r.dados?.erro === 'marcacao_nao_concluida', r);
+  }
+
+  console.log('\nAgenda semanal');
+  r = await gestor('GET', `/barbeiros/1/agenda?semana=${diaISO(0)}`);
+  verificar('a agenda semanal traz 7 dias a começar à segunda-feira', r.estado === 200 && r.dados?.dias?.length === 7 && new Date(`${r.dados.inicio}T12:00:00`).getDay() === 1, r.dados?.inicio);
+
+  console.log('\nDados da barbearia (gestor)');
+  r = await cliente('GET', '/gestao/barbearia');
+  verificar('o cliente não vê os dados de gestão da barbearia', r.estado === 403, r);
+  const dadosBarbearia = (await gestor('GET', '/gestao/barbearia')).dados;
+  verificar('o gestor vê os dados da sua barbearia', Boolean(dadosBarbearia?.nome && dadosBarbearia?.hora_abertura), dadosBarbearia);
+  r = await gestor('PUT', '/gestao/barbearia', { ...dadosBarbearia, nome: `${dadosBarbearia.nome} (teste)` });
+  verificar('o gestor altera o nome da barbearia', r.estado === 200 && r.dados?.nome === `${dadosBarbearia.nome} (teste)`, r);
+  r = await gestor('PUT', '/gestao/barbearia', { ...dadosBarbearia, hora_abertura: '12:00' });
+  verificar('não deixa encurtar o horário por cima de marcações ou horários', r.estado === 409, r);
+  r = await gestor('PUT', '/gestao/barbearia', { ...dadosBarbearia, hora_abertura: '09:10' });
+  verificar('hora fora de intervalos de 15 minutos dá 400', r.estado === 400 && r.dados?.erro === 'horario_invalido', r);
+  r = await gestor('PUT', '/gestao/barbearia', dadosBarbearia);
+  verificar('repõe os dados da barbearia', r.estado === 200 && r.dados?.nome === dadosBarbearia.nome, r);
+
+  console.log('\nAtribuir perfis (admin)');
+  r = await gestor('PUT', `/admin/utilizadores/${idNovo}/perfil`, { perfil: 'gestor' });
+  verificar('o gestor não atribui perfis', r.estado === 403, r);
+  r = await admin('PUT', `/admin/utilizadores/${idNovo}/perfil`, { perfil: 'gestor' });
+  verificar('o admin promove um cliente a gestor', r.estado === 200 && r.dados?.perfil === 'gestor', r);
+  r = await admin('PUT', `/admin/utilizadores/${idNovo}/perfil`, { perfil: 'cliente' });
+  verificar('e volta a pô-lo como cliente', r.estado === 200 && r.dados?.perfil === 'cliente', r);
+  r = await admin('PUT', `/admin/utilizadores/${idNovo}/perfil`, { perfil: 'barbeiro' });
+  verificar('barbeiros só se criam na gestão', r.estado === 409 && r.dados?.erro === 'perfil_barbeiro_na_gestao', r);
+  r = await admin('PUT', `/admin/utilizadores/${idNovo}/perfil`, { perfil: 'chefe' });
+  verificar('perfil inexistente dá 400', r.estado === 400 && r.dados?.erro === 'perfil_invalido', r);
+  const idDoAdmin = (await admin('GET', '/auth/eu')).dados?.id_utilizador;
+  r = await admin('PUT', `/admin/utilizadores/${idDoAdmin}/perfil`, { perfil: 'cliente' });
+  verificar('o admin não muda o próprio perfil', r.estado === 409 && r.dados?.erro === 'nao_pode_alterar_proprio_perfil', r);
+  const idGestor = (await gestor('GET', '/auth/eu')).dados?.id_utilizador;
+  r = await admin('PUT', `/admin/utilizadores/${idGestor}/perfil`, { perfil: 'cliente' });
+  verificar('não tira o perfil a um gestor com barbearias', r.estado === 409 && r.dados?.erro === 'gestor_com_barbearias', r);
+
   console.log(`\n${total - falhas}/${total} verificações passaram.`);
   console.log('Nota: o teste deixa na base de dados uma conta nova e marcações canceladas; voltar a importar 03_seed.sql repõe os dados.');
 }

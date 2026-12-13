@@ -69,6 +69,45 @@ async function alterarEstadoUtilizador(req, res, next) {
   }
 }
 
+async function alterarPerfilUtilizador(req, res, next) {
+  const ligacao = await pool.getConnection();
+  try {
+    const idUtilizador = idPositivo(req.params.idUtilizador, 'utilizador_invalido');
+    const perfil = req.body?.perfil;
+    if (!PERFIS.includes(perfil)) throw erroHttp(400, 'perfil_invalido');
+    if (perfil === 'barbeiro') throw erroHttp(409, 'perfil_barbeiro_na_gestao');
+    if (idUtilizador === req.utilizador.id_utilizador) throw erroHttp(409, 'nao_pode_alterar_proprio_perfil');
+
+    await ligacao.beginTransaction();
+    const adminsAtivos = await Admin.bloquearAdmins(ligacao);
+    const alvo = await Admin.utilizadorParaAlterar(ligacao, idUtilizador);
+    if (!alvo) throw erroHttp(404, 'utilizador_inexistente');
+    if (alvo.perfil === perfil) {
+      await ligacao.commit();
+      return res.json({ id_utilizador: idUtilizador, perfil });
+    }
+    if (alvo.perfil === 'barbeiro') throw erroHttp(409, 'perfil_barbeiro_na_gestao');
+    if (alvo.perfil === 'admin' && alvo.ativo && adminsAtivos <= 1) throw erroHttp(409, 'ultimo_admin');
+    if (alvo.perfil === 'gestor') {
+      const barbearias = await Admin.barbeariasDoGestor(ligacao, idUtilizador);
+      if (barbearias > 0) {
+        const erro = erroHttp(409, 'gestor_com_barbearias');
+        erro.detalhes = { barbearias };
+        throw erro;
+      }
+    }
+    await Admin.definirPerfil(ligacao, idUtilizador, perfil);
+    await registarAtividade(req, 'perfil_atribuido', `#${idUtilizador} ${alvo.email} ${alvo.perfil} -> ${perfil}`, ligacao);
+    await ligacao.commit();
+    res.json({ id_utilizador: idUtilizador, perfil });
+  } catch (erro) {
+    await ligacao.rollback().catch(() => null);
+    next(erro);
+  } finally {
+    ligacao.release();
+  }
+}
+
 async function listarBarbearias(req, res, next) {
   try {
     const [barbearias, gestores] = await Promise.all([Admin.barbearias(), Admin.gestores()]);
@@ -161,6 +200,7 @@ module.exports = {
   resumo,
   listarUtilizadores,
   alterarEstadoUtilizador,
+  alterarPerfilUtilizador,
   listarBarbearias,
   criarBarbearia,
   atualizarBarbearia,

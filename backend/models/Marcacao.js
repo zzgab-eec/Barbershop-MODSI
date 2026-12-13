@@ -152,6 +152,28 @@ function cancelar(req, idMarcacao) {
   });
 }
 
+function avaliar(req, idMarcacao, { classificacao, comentario }) {
+  const idCliente = req.utilizador.id_utilizador;
+  return emTransacao(async (ligacao) => {
+    const [linhas] = await ligacao.execute(
+      'SELECT estado FROM marcacao WHERE id_marcacao = ? AND id_cliente = ? FOR UPDATE',
+      [idMarcacao, idCliente]
+    );
+    if (!linhas[0]) throw erroHttp(404, 'marcacao_inexistente');
+    if (linhas[0].estado !== 'concluida') throw erroHttp(409, 'marcacao_nao_concluida');
+    try {
+      await ligacao.execute(
+        'INSERT INTO avaliacao (id_marcacao, classificacao, comentario) VALUES (?, ?, ?)',
+        [idMarcacao, classificacao, comentario]
+      );
+    } catch (erro) {
+      if (erro.code === 'ER_DUP_ENTRY') throw erroHttp(409, 'marcacao_ja_avaliada');
+      throw erro;
+    }
+    await registarAtividade(req, 'marcacao_avaliada', `#${idMarcacao} ${classificacao}/5`, ligacao);
+  });
+}
+
 async function doCliente(idCliente, idioma) {
   const colunas = `m.id_marcacao,
             DATE_FORMAT(m.inicio, '%Y-%m-%d %H:%i') AS inicio,
@@ -165,7 +187,8 @@ async function doCliente(idCliente, idioma) {
             m.id_barbeiro,
             ub.nome AS barbeiro,
             (m.estado = 'confirmada' AND m.inicio > NOW() + INTERVAL 2 HOUR) AS pode_alterar,
-            av.classificacao AS avaliacao
+            av.classificacao AS avaliacao,
+            av.comentario AS comentario_avaliacao
      FROM marcacao m
      JOIN servico s     ON s.id_servico = m.id_servico
      JOIN barbeiro b    ON b.id_barbeiro = m.id_barbeiro
@@ -207,4 +230,4 @@ async function paraReagendar(idMarcacao, idCliente) {
   return linhas[0] || null;
 }
 
-module.exports = { concluir, marcarFalta, criar, reagendar, cancelar, doCliente, paraReagendar };
+module.exports = { concluir, marcarFalta, criar, reagendar, cancelar, avaliar, doCliente, paraReagendar };
