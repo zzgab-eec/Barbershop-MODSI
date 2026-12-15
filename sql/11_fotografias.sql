@@ -1,0 +1,16 @@
+USE barberflow;
+SET NAMES utf8mb4;
+START TRANSACTION;
+UPDATE barbeiro SET foto='/api/fotos/b8905b20-0b0c-47cc-b997-c357513b3e8d.jpg' WHERE id_barbeiro=1;
+UPDATE barbeiro SET foto='/api/fotos/3d19152d-f7b4-4ab7-93f0-437b01728088.jpg' WHERE id_barbeiro=2;
+UPDATE barbeiro SET foto='/api/fotos/eca22154-2afb-45e1-b90d-ddd93b62869e.jpg' WHERE id_barbeiro=3;
+UPDATE barbeiro SET foto='/api/fotos/5e563818-2d40-4fe0-8d7a-c9d9f24d88be.jpg' WHERE id_barbeiro=8;
+UPDATE servico SET foto='/api/fotos/46b2513d-5e72-4289-9980-c40e86087fdf.jpg' WHERE id_servico=1;
+UPDATE servico SET foto='/api/fotos/5d8c14f8-1541-49a0-a15e-53a7e866ad32.jpg' WHERE id_servico=3;
+UPDATE servico SET foto='/api/fotos/e055b3f7-8546-4bc8-9aa4-52acdd3cbc43.webp' WHERE id_servico=4;
+UPDATE servico SET foto='/api/fotos/21268ca1-745d-487a-9ea9-68de3bb95d0e.jpg' WHERE id_servico=5;
+UPDATE servico SET foto='/api/fotos/46b2513d-5e72-4289-9980-c40e86087fdf.jpg' WHERE id_servico=14;
+UPDATE servico SET foto='/api/fotos/5d8c14f8-1541-49a0-a15e-53a7e866ad32.jpg' WHERE id_servico=16;
+UPDATE servico SET foto='/api/fotos/e055b3f7-8546-4bc8-9aa4-52acdd3cbc43.webp' WHERE id_servico=17;
+UPDATE servico SET foto='/api/fotos/21268ca1-745d-487a-9ea9-68de3bb95d0e.jpg' WHERE id_servico=18;
+COMMIT;

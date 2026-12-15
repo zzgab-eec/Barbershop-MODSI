@@ -23,7 +23,8 @@ const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 app.set('trust proxy', (endereco, salto) => salto === 0 && LOOPBACK.has(endereco));
 app.use(helmet());
 app.use(verificarOrigem);
-app.use(express.json({ limit: '100kb' }));
+app.use(express.json({ limit: '2mb' }));
+app.use('/api/fotos', express.static(path.join(__dirname, 'uploads/barbeiros'), { dotfiles: 'deny', fallthrough: false }));
 app.use(sessao);
 app.use(carregarUtilizador);
 

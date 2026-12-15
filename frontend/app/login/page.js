@@ -1,12 +1,13 @@
 'use client';
 
+import Link from 'next/link';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { api } from '@/lib/api';
 import { useIdioma, useT } from '@/lib/i18n';
 import { destinoPorPerfil, destinoSeguro, ehRotaEquipa, useSessao } from '@/lib/sessao';
 import { mensagemErro } from '@/lib/erros';
-import BotaoGoogle, { GOOGLE_CONFIGURADO } from '@/components/BotaoGoogle';
+import BotaoGoogle from '@/components/BotaoGoogle';
 
 const CAMPOS_VAZIOS = { nome: '', email: '', telefone: '', password: '' };
 
@@ -20,7 +21,7 @@ function FormularioEntrada() {
   const [campos, setCampos] = useState(CAMPOS_VAZIOS);
   const [erro, setErro] = useState('');
   const [aEnviar, setAEnviar] = useState(false);
-  const [googleVisivel, setGoogleVisivel] = useState(GOOGLE_CONFIGURADO);
+
   const titulo = useRef(null);
   const mudouModo = useRef(false);
   const seguinte = destinoSeguro(parametros.get('seguinte'));
@@ -28,6 +29,7 @@ function FormularioEntrada() {
 
   useEffect(() => {
     if (aCarregar || !utilizador) return;
+    if (!utilizador.telefone) { router.replace('/perfil'); return; }
     const paraEquipa = seguinte ? ehRotaEquipa(seguinte) : false;
     const destino = seguinte && (utilizador.perfil === 'cliente') !== paraEquipa ? seguinte : destinoPorPerfil(utilizador.perfil);
     router.replace(destino);
@@ -97,12 +99,11 @@ function FormularioEntrada() {
           <p className="textoSuave">{t(registo ? 'login.subtituloRegisto' : 'login.subtituloEntrar')}</p>
         </div>
 
-        {googleVisivel && (
+        {(
           <>
             <BotaoGoogle
               onEntrar={definirUtilizador}
               onErro={(falha) => setErro(mensagemErro(t, falha))}
-              onIndisponivel={() => setGoogleVisivel(false)}
             />
             <div className="divisor"><span>{t('login.ou')}</span></div>
           </>
@@ -146,6 +147,7 @@ function FormularioEntrada() {
                 value={campos.telefone}
                 onChange={mudarCampo}
                 autoComplete="tel"
+                required
                 maxLength={20}
               />
             </label>
@@ -173,6 +175,7 @@ function FormularioEntrada() {
           </button>
         </form>
 
+        {!registo && <p className="textoCentro"><Link className="ligacaoTexto" href="/recuperar-password">{t('recuperacao.esqueci')}</Link></p>}
         <p className="textoSuave textoCentro">
           {t(registo ? 'login.jaTemConta' : 'login.naoTemConta')}{' '}
           <button type="button" className="ligacaoTexto" onClick={() => mudarModo(registo ? 'entrar' : 'registo')}>

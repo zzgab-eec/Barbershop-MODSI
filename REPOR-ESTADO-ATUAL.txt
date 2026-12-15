@@ -1,0 +1,3 @@
+Para repor a aplicação com os dados atuais, seguir backup-privado/RESTAURAR.txt.
+O README principal também descreve uma instalação limpa com dados de demonstração, que é uma alternativa e não deve ser misturada com o restauro deste snapshot.
+Os testes históricos estão em backend/testes/fumo.js e backend/testes/sessao. Foram preservados, não atualizados nem executados novamente sobre os dados atuais.

@@ -163,3 +163,10 @@ vite.config.ts.timestamp-*
 *.sql.bak
 
 .sync-tmp/
+
+# As fotografias públicas fazem parte do projeto e podem ser enviadas para o Git.
+
+backend/outbox/
+
+# Snapshot privado da base de dados: não enviar para o GitHub.
+backup-privado/

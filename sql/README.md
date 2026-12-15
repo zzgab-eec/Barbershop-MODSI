@@ -16,11 +16,26 @@ Palavra-passe de todas: `BarberFlow2026!`
 | --- | --- |
 | Admin | admin@barberflow.test |
 | Gestor | gestor@barberflow.test |
-| Barbeiro | barbeiro@barberflow.test |
+| Barbeiro — Tiago Martins | tiago.martins@barberflow.test |
+| Barbeiro — Bruno Costa | bruno.costa@barberflow.test |
 | Cliente | cliente@barberflow.test |
 
 ## Dados de demonstração
 
-- 1 barbearia ativa (e 1 desativada), 3 barbeiros, 5 serviços ativos
+- 1 barbearia ativa (e 1 desativada), 2 barbeiros ativos, 5 serviços ativos
 - cerca de 900 marcações entre setembro e dezembro de 2026
 - entradas de diário, avaliações, ausências e durações por cliente
+
+## Atualizar uma instalação existente
+
+Executar 05_dois_barbeiros.sql para manter Tiago e Bruno ativos e desativar Hugo, preservando o seu histórico de marcações.
+
+Executar 06_localizacao.sql para atualizar a morada e o contacto da barbearia. A página principal consulta os horários atuais dos barbeiros ativos.
+
+Executar 07_fotos_servicos.sql uma vez nas instalações existentes para adicionar fotografias aos serviços. As novas instalações já incluem a coluna no esquema.
+
+Executar 08_corrigir_ocupacao.sql nas instalações existentes para corrigir a vista de ocupação no MySQL com ONLY_FULL_GROUP_BY ativo.
+
+Executar 09_telefone_unico.sql para impedir números de telefone repetidos entre contas, incluindo variantes com espaços e o indicativo +351/00351. Antes de aplicar numa base existente, resolver eventuais duplicados. O telefone continua opcional; contas sem número não entram nesta restrição.
+
+Executar 10_recuperacao_password.sql para criar os tokens de recuperação de palavra-passe. Em desenvolvimento, os emails são guardados em backend/outbox quando não há serviço de email configurado.

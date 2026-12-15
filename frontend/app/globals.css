@@ -2059,3 +2059,212 @@ select:focus-visible {
     font-size: 1rem;
   }
 }
+
+.fotoBarbeiro { object-fit: cover; flex-shrink: 0; }
+
+.localizacaoGrelha { display: grid; grid-template-columns: 1.15fr 1fr; gap: 48px; align-items: center; }
+.localizacaoEtiqueta { color: var(--destaque); text-transform: uppercase; font-size: .8rem; letter-spacing: .12em; }
+.localizacaoDados { margin: 24px 0; }
+.localizacaoDados > div { display: grid; grid-template-columns: 110px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--linha); }
+.localizacaoDados dt { color: var(--destaque); font-weight: 600; }
+.localizacaoDados dd, .localizacaoDia dd { margin: 0; }
+.localizacaoHorarios { display: grid; gap: 4px; margin-bottom: 28px; }
+.localizacaoHorarios h3 { font-size: 1.2rem; }
+.localizacaoDia { display: flex; justify-content: space-between; gap: 16px; color: var(--texto-suave); font-size: .9rem; padding: 4px 0; }
+.localizacaoMapa { filter: invert(90%) hue-rotate(180deg) saturate(45%) brightness(85%) contrast(95%); width: 100%; height: 440px; border: 1px solid var(--linha-forte); border-radius: var(--raio); }
+@media (max-width: 760px) { .localizacaoGrelha { grid-template-columns: 1fr; gap: 28px; } .localizacaoMapa { height: 320px; } }
+
+#barbeiros .grelhaBarbeiros {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 32px;
+  margin-inline: auto;
+}
+#barbeiros .cartaoBarbeiro {
+  flex: 0 1 340px;
+  min-width: 0;
+  flex-direction: column;
+  text-align: center;
+  padding: 24px;
+  gap: 22px;
+}
+#barbeiros .cartaoBarbeiro .avatar {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  font-size: 4rem;
+  object-fit: cover;
+  object-position: center;
+}
+#barbeiros .cartaoBarbeiro h3 { font-size: 1.4rem; }
+@media (max-width: 480px) {
+  #barbeiros .cartaoBarbeiro { flex-basis: 100%; padding: 20px; }
+}
+
+#barbeiros {
+  position: relative;
+  background: transparent;
+}
+#barbeiros > .contentor > h2,
+#barbeiros > .contentor > .seccaoSubtitulo { text-align: center; }
+
+#barbeiros > .contentor > .seccaoSubtitulo { margin-bottom: 36px; }
+#barbeiros .grelhaBarbeiros { gap: 36px; }
+#barbeiros .cartaoBarbeiro {
+  position: relative;
+  padding: 12px 12px 28px;
+  gap: 24px;
+  overflow: hidden;
+  border-color: var(--linha);
+  border-radius: 18px;
+  background: linear-gradient(160deg, #1b1d1b, #121412);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .2);
+  transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+#barbeiros .cartaoBarbeiro:hover {
+  transform: translateY(-5px);
+  border-color: var(--linha-forte);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, .3);
+}
+#barbeiros .cartaoBarbeiro .avatar {
+  border-radius: 10px;
+  border: 1px solid rgba(234, 216, 178, .08);
+}
+#barbeiros .cartaoBarbeiro > div { width: 100%; padding-inline: 12px; }
+#barbeiros .cartaoBarbeiro h3 { font-size: 1.5rem; letter-spacing: -.02em; }
+#barbeiros .cartaoBarbeiro h3::after {
+  content: '';
+  display: block;
+  width: 32px;
+  height: 2px;
+  margin: 14px auto;
+  border-radius: 2px;
+  background: var(--destaque-gradiente);
+}
+#barbeiros .cartaoBarbeiro p { margin: 0; font-size: .9rem; line-height: 1.6; }
+@media (prefers-reduced-motion: reduce) {
+  #barbeiros .cartaoBarbeiro { transition: none; }
+  #barbeiros .cartaoBarbeiro:hover { transform: none; }
+}
+
+#barbeiros .cartaoBarbeiro h3 { color: var(--destaque-forte); }
+
+#barbeiros > .contentor > h2,
+#barbeiros > .contentor > .seccaoSubtitulo { text-align: left; }
+
+.destaque { position: relative; isolation: isolate; overflow: hidden; }
+.destaqueVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; pointer-events: none; }
+.destaqueSombra { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(0,0,0,.84) 0%, rgba(0,0,0,.65) 45%, rgba(0,0,0,.4) 100%); pointer-events: none; }
+.destaqueVideoControlo { position: absolute; bottom: 18px; right: 24px; width: 38px; height: 38px; border: 1px solid var(--linha-forte); border-radius: 50%; color: var(--texto); background: rgba(0,0,0,.55); cursor: pointer; }
+.destaqueVideoControlo:focus-visible { outline: 2px solid var(--destaque); outline-offset: 3px; }
+
+.destaque {
+  min-height: calc(100vh - var(--altura-cabecalho, 65px));
+  min-height: calc(100svh - var(--altura-cabecalho, 65px));
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.googleAlternativa { width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 20px; border: 1px solid #dadce0; border-radius: 4px; background: #fff; color: #3c4043; font: 500 1rem var(--fonte); cursor: not-allowed; }
+.googleAlternativa span { color: #4285f4; font-weight: 700; }
+.googleIndisponivel small { display: block; margin-top: 8px; color: var(--texto-suave); text-align: center; }
+
+#barbeiros { border-block: 1px solid var(--linha); }
+
+.fotoServico { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: center; border-radius: 8px; margin-bottom: 20px; }
+.fotoServicoMiniatura { width: 64px; height: 48px; object-fit: cover; border-radius: 6px; float: left; margin-right: 14px; }
+
+#servicos .grelhaServicos { gap: 20px; }
+#servicos .cartaoServico { overflow: hidden; }
+#servicos .cartaoServico > .etiqueta { margin-top: auto; align-self: flex-start; }
+#servicos .cartaoServico > p { margin-bottom: 20px; }
+.servicosComplementares { display: grid; gap: 12px; }
+.servicosComplementaresAbaixo { margin-top: 24px; }
+.servicoComplementar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 24px 28px;
+  border-left: 3px solid var(--destaque);
+  background: linear-gradient(110deg, var(--destaque-fundo), var(--superficie) 65%);
+}
+.servicoComplementarTexto { min-width: 0; }
+.servicoComplementarTexto h3 { color: var(--destaque-forte); font-size: 1.2rem; }
+.servicoComplementarValores { display: flex; align-items: center; gap: 28px; flex-shrink: 0; }
+.servicoComplementarValores .etiqueta { margin: 0; }
+.servicoComplementarValores .preco { font-size: 1.25rem; }
+@media (max-width: 580px) {
+  .servicoComplementar { flex-direction: column; align-items: stretch; gap: 18px; padding: 22px; }
+  .servicoComplementarValores { justify-content: space-between; }
+}
+
+.servicosComplementaresAbaixo { margin-top: 16px; }
+.servicoComplementar {
+  padding: 16px 20px;
+  gap: 20px;
+  border-left: 1px solid var(--linha);
+  background: var(--superficie);
+}
+.servicoComplementarTexto h3 { color: var(--texto); font-size: 1.05rem; }
+.servicoComplementarTexto p { margin-top: 4px; font-size: .9rem; }
+.servicoComplementarValores { gap: 20px; }
+.servicoComplementarValores .preco { font-size: 1rem; }
+.servicoComplementarValores .etiqueta { background: transparent; color: var(--texto-suave); padding: 0; font-weight: 400; }
+@media (max-width: 580px) {
+  .servicoComplementar { padding: 16px 20px; gap: 12px; }
+}
+
+#servicos .fotoServico { width: 100%; height: auto; aspect-ratio: auto; object-fit: contain; }
+#barbeiros .cartaoBarbeiro { flex-basis: 300px; padding-bottom: 22px; gap: 18px; }
+
+#servicos .grelhaServicos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+#servicos .cartaoServico { min-width: 0; }
+@media (max-width: 900px) { #servicos .grelhaServicos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 580px) { #servicos .grelhaServicos { grid-template-columns: 1fr; } }
+
+#servicos .cartaoServico {
+  transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+#servicos .cartaoServico:hover {
+  transform: translateY(-5px);
+  border-color: var(--linha-forte);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, .3);
+}
+@media (prefers-reduced-motion: reduce) {
+  #servicos .cartaoServico { transition: none; }
+  #servicos .cartaoServico:hover { transform: none; }
+}
+
+
+
+#servicos .grelhaServicos > .cartaoServico { min-height: 420px; }
+@media (max-width: 580px) { #servicos .grelhaServicos > .cartaoServico { min-height: 0; } }
+
+#servicos .cartaoServico > .fotoServico {
+  width: calc(100% + 40px);
+  max-width: none;
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: contain;
+  flex-shrink: 0;
+  margin: -20px -20px 20px;
+  border-radius: 11px 11px 0 0;
+}
+
+.seletorBarbeariaPublica { padding: 40px 0; border-top: 1px solid var(--linha); }
+.seletorBarbeariaPublica h2 { font-size: 1.8rem; }
+.barbeariasOpcoes { display: flex; flex-wrap: wrap; gap: 14px; }
+.barbeariaOpcao { flex: 1 1 240px; max-width: 420px; display: flex; flex-direction: column; gap: 7px; padding: 20px 24px; text-align: left; background: var(--superficie); color: var(--texto); border: 1px solid var(--linha); border-radius: var(--raio); cursor: pointer; font-family: inherit; }
+.barbeariaOpcao strong { font-family: var(--fonte-titulos); font-size: 1.15rem; }
+.barbeariaOpcao span { color: var(--texto-suave); font-size: .9rem; }
+.barbeariaOpcao:hover, .barbeariaOpcao.ativa { border-color: var(--destaque); }
+.barbeariaOpcao.ativa { background: var(--destaque-fundo); }
+.barbeariaOpcao.ativa strong { color: var(--destaque-forte); }
+.barbeariaOpcao:focus-visible { outline: 2px solid var(--destaque); outline-offset: 3px; }
+
+.barbeariasOpcoes { justify-content: center; }
+.barbeariaOpcao { align-items: center; text-align: center; }

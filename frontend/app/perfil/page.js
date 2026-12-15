@@ -63,7 +63,7 @@ function DadosPessoais({ utilizador, onAtualizado }) {
         </label>
         <label className="campo">
           <span>{t('login.telefone')}</span>
-          <input name="telefone" type="tel" value={campos.telefone} onChange={mudar} maxLength={20} autoComplete="tel" />
+          <input name="telefone" type="tel" value={campos.telefone} onChange={mudar} maxLength={20} autoComplete="tel" required />
         </label>
         <label className="campo">
           <span>{t('meuPerfil.idioma')}</span>
@@ -178,6 +178,7 @@ export default function PaginaPerfil() {
           {t(utilizador.perfil === 'cliente' ? 'nav.minhasMarcacoes' : `nav.area.${utilizador.perfil}`)}
         </Link>
       </div>
+      {!utilizador.telefone && <p className="aviso" role="status">{t('meuPerfil.completarTelefone')}</p>}
       <div className="pilhaPerfil">
         <DadosPessoais key={utilizador.id_utilizador} utilizador={utilizador} onAtualizado={definirUtilizador} />
         <PalavraPasse />

@@ -27,26 +27,28 @@ LEFT JOIN diario_atendimento d ON d.id_marcacao = m.id_marcacao
 WHERE m.estado <> 'cancelada';
 
 CREATE OR REPLACE VIEW v_estatisticas_mensais AS
-SELECT b.id_barbearia,
+SELECT hs.id_barbearia,
        DATE_FORMAT(m.inicio, '%Y-%m')                                AS mes,
        COUNT(*)                                                      AS total_marcacoes,
        SUM(CASE WHEN m.estado = 'concluida' THEN m.preco ELSE 0 END) AS receita,
        SUM(m.estado = 'falta')                                       AS faltas,
        ROUND(100 * SUM(m.estado = 'falta') / COUNT(*), 1)            AS taxa_faltas_pct
 FROM marcacao m
+JOIN servico hs ON hs.id_servico=m.id_servico
 JOIN barbeiro b ON b.id_barbeiro = m.id_barbeiro
 WHERE m.estado <> 'cancelada'
-GROUP BY b.id_barbearia, DATE_FORMAT(m.inicio, '%Y-%m');
+GROUP BY hs.id_barbearia, DATE_FORMAT(m.inicio, '%Y-%m');
 
 CREATE OR REPLACE VIEW v_ocupacao_barbeiro AS
 SELECT b.id_barbeiro,
-       b.id_barbearia,
+       hs.id_barbearia,
        u.nome                                                   AS barbeiro,
        CONCAT(LEFT(YEARWEEK(m.inicio, 3), 4), '-', RIGHT(YEARWEEK(m.inicio, 3), 2)) AS semana,
        SUM(m.duracao_min)                                       AS minutos_marcados,
        h.minutos_disponiveis,
        ROUND(100 * SUM(m.duracao_min) / h.minutos_disponiveis, 1) AS ocupacao_pct
 FROM marcacao m
+JOIN servico hs ON hs.id_servico=m.id_servico
 JOIN barbeiro b   ON b.id_barbeiro   = m.id_barbeiro
 JOIN utilizador u ON u.id_utilizador = b.id_utilizador
 JOIN (
@@ -56,7 +58,7 @@ JOIN (
       GROUP BY id_barbeiro
      ) h ON h.id_barbeiro = b.id_barbeiro
 WHERE m.estado IN ('confirmada', 'concluida')
-GROUP BY b.id_barbeiro, b.id_barbearia, u.nome, semana, h.minutos_disponiveis;
+GROUP BY b.id_barbeiro, hs.id_barbearia, u.nome, CONCAT(LEFT(YEARWEEK(m.inicio, 3), 4), '-', RIGHT(YEARWEEK(m.inicio, 3), 2)), h.minutos_disponiveis;
 
 CREATE OR REPLACE VIEW v_servicos_populares AS
 SELECT s.id_servico,

@@ -62,12 +62,13 @@ async function registo(req, res, next) {
       if (telefone && !TELEFONE.test(telefone)) throw erroHttp(400, 'telefone_invalido');
     }
 
+    if (!telefone) throw erroHttp(400, 'telefone_obrigatorio');
     const passwordHash = await bcrypt.hash(password, CUSTO_BCRYPT);
     let id;
     try {
       id = await Utilizador.criarLocal({ nome, email, telefone, passwordHash, idioma: lerIdioma(req.body?.idioma) });
     } catch (erro) {
-      if (erro.code === 'ER_DUP_ENTRY') throw erroHttp(409, 'email_em_uso');
+      if (erro.code === 'ER_DUP_ENTRY') throw erroHttp(409, erro.sqlMessage?.includes('uq_utilizador_telefone') ? 'telefone_em_uso' : 'email_em_uso');
       throw erro;
     }
 
@@ -126,7 +127,7 @@ async function google(req, res, next) {
           const id = await Utilizador.criarGoogle({ nome, email, googleId: dados.sub, idioma: lerIdioma(req.body?.idioma) });
           conta = { id_utilizador: id, ativo: true };
         } catch (erro) {
-          if (erro.code === 'ER_DUP_ENTRY') throw erroHttp(409, 'email_em_uso');
+          if (erro.code === 'ER_DUP_ENTRY') throw erroHttp(409, erro.sqlMessage?.includes('uq_utilizador_telefone') ? 'telefone_em_uso' : 'email_em_uso');
           throw erro;
         }
       }

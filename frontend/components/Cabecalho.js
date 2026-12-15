@@ -1,18 +1,27 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect, useRef } from 'react';
 import { useT } from '@/lib/i18n';
 import { destinoPorPerfil, useSessao } from '@/lib/sessao';
 import SeletorIdioma from '@/components/SeletorIdioma';
 
 export default function Cabecalho() {
+  const cabecalho = useRef(null);
+  useEffect(() => {
+    const atualizar = () => document.documentElement.style.setProperty('--altura-cabecalho', cabecalho.current.getBoundingClientRect().height + 'px');
+    const observer = new ResizeObserver(atualizar);
+    observer.observe(cabecalho.current);
+    atualizar();
+    return () => observer.disconnect();
+  }, []);
   const t = useT();
   const { utilizador, aCarregar, sair } = useSessao();
   const perfil = utilizador?.perfil;
   const mostrarMarcar = !utilizador || perfil === 'cliente';
 
   return (
-    <header className="cabecalho">
+    <header ref={cabecalho} className="cabecalho">
       <div className="contentor cabecalhoInterior">
         <Link href="/" className="marca" aria-label="BarberFlow">
           <span className="marcaSimbolo" aria-hidden="true">B</span>
@@ -21,6 +30,7 @@ export default function Cabecalho() {
         <nav className="navegacao">
           <Link href="/#servicos">{t('nav.servicos')}</Link>
           <Link href="/#barbeiros">{t('nav.barbeiros')}</Link>
+          <Link href="/#localizacao">{t('localizacao.menu')}</Link>
         </nav>
         <div className="cabecalhoAcoes">
           <SeletorIdioma />

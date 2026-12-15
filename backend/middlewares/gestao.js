@@ -5,6 +5,7 @@ async function acessoGestao(req, res, next) {
   try {
     const utilizador = req.utilizador;
     if (!utilizador) throw erroHttp(401, 'nao_autenticado');
+    if (!utilizador.telefone) throw erroHttp(403, 'telefone_obrigatorio');
     if (utilizador.perfil === 'gestor') {
       if (!utilizador.id_barbearia) throw erroHttp(403, 'sem_barbearia');
       req.idBarbearia = utilizador.id_barbearia;

@@ -11,6 +11,7 @@ import { BarbeiroContexto, PERFIS_EQUIPA } from '@/lib/barbeiro';
 const CHAVE_BARBEIRO = 'barberflow.barbeiroAtivo';
 
 const ligacoes = [
+  { href: '/barbeiro/diario', chave: 'barbeiro.diario.menu' },
   { href: '/barbeiro', chave: 'barbeiro.menu.agenda', exata: true },
   { href: '/barbeiro/clientes', chave: 'barbeiro.menu.clientes' },
   { href: '/barbeiro/ausencias', chave: 'barbeiro.menu.ausencias' },

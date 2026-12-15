@@ -1,7 +1,7 @@
 import path from 'node:path';
 import nextEnv from '@next/env';
 
-nextEnv.loadEnvConfig(path.resolve(process.cwd(), '..'));
+nextEnv.loadEnvConfig(path.resolve(process.cwd(), '..'), process.env.NODE_ENV !== 'production', console, true);
 
 const API_URL = process.env.API_URL || 'http://localhost:4000';
 
@@ -14,7 +14,7 @@ const POLITICA_CONTEUDO = [
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: https:",
   `connect-src 'self' https://accounts.google.com${DESENVOLVIMENTO ? ' ws: wss:' : ''}`,
-  'frame-src https://accounts.google.com',
+  'frame-src https://accounts.google.com https://www.google.com',
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -37,10 +37,12 @@ const nextConfig = {
           { key: 'Content-Security-Policy', value: POLITICA_CONTEUDO },
           { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
-          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Referrer-Policy', value: 'no-referrer-when-downgrade' },
+          { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
         ],
       },
+      { source: '/repor-password', headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }, { key: 'Cache-Control', value: 'no-store' }] },
     ];
   },
   async rewrites() {

@@ -5,10 +5,13 @@ const { exigirPerfil } = require('../middlewares/autenticacao');
 const router = express.Router();
 
 router.use(exigirPerfil('admin'));
+router.get('/estatisticas', require('../controllers/EstatisticasAdminController').obter);
+router.post('/barbeiros/:idBarbeiro/transferir', require('../controllers/TransferirBarbeiroController').transferir);
 router.get('/resumo', AdminController.resumo);
 router.get('/utilizadores', AdminController.listarUtilizadores);
 router.put('/utilizadores/:idUtilizador/estado', AdminController.alterarEstadoUtilizador);
 router.put('/utilizadores/:idUtilizador/perfil', AdminController.alterarPerfilUtilizador);
+router.post('/barbearias/:idBarbearia/importar-servicos', require('../controllers/ImportarServicosController').importar);
 router.get('/barbearias', AdminController.listarBarbearias);
 router.post('/barbearias', AdminController.criarBarbearia);
 router.put('/barbearias/:idBarbearia', AdminController.atualizarBarbearia);

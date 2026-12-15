@@ -6,7 +6,10 @@ import PainelLateral from '@/components/PainelLateral';
 
 const ligacoes = [
   { href: '/admin', chave: 'admin.menu.resumo', exata: true },
+  { href: '/admin/estatisticas', chave: 'admin.estatisticas.titulo' },
   { href: '/admin/utilizadores', chave: 'admin.menu.utilizadores' },
+  { href: '/admin/servicos', chave: 'gestao.menu.servicos' },
+  { href: '/admin/barbeiros', chave: 'gestao.menu.barbeiros' },
   { href: '/admin/barbearias', chave: 'admin.menu.barbearias' },
   { href: '/admin/atividade', chave: 'admin.menu.atividade' },
   { href: '/gestao', chave: 'admin.menu.gestao', externa: true },

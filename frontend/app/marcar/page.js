@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { useIdioma, useT } from '@/lib/i18n';
+import { useBarbeariaPublica } from '@/lib/barbearia-publica';
 import { useApi } from '@/lib/useApi';
 import { useSessao } from '@/lib/sessao';
 import { mensagemErro } from '@/lib/erros';
@@ -98,12 +99,17 @@ function Confirmada({ marcacao, t, idioma, onNova }) {
 }
 
 export default function PaginaMarcar() {
+  const { idBarbearia } = useBarbeariaPublica();
+  return <ConteudoMarcar key={idBarbearia} />;
+}
+function ConteudoMarcar() {
+  const { caminho, barbearia } = useBarbeariaPublica();
   const t = useT();
   const { idioma } = useIdioma();
   const router = useRouter();
   const { utilizador, aCarregar: aCarregarSessao, definirUtilizador } = useSessao();
-  const servicos = useApi(`/servicos?lang=${idioma}`);
-  const barbeiros = useApi('/barbeiros');
+  const servicos = useApi(caminho(`/servicos?lang=${idioma}`));
+  const barbeiros = useApi(caminho('/barbeiros'));
   const [escolha, setEscolha] = useState(ESCOLHA_INICIAL);
   const [autoAvancar, setAutoAvancar] = useState(false);
   const [erro, setErro] = useState('');
@@ -218,6 +224,7 @@ export default function PaginaMarcar() {
     <div className="contentor pagina paginaMedia">
       <h1 className="tituloPagina">{t('marcar.titulo')}</h1>
       <p className="textoSuave">{t('marcar.subtitulo')}</p>
+      {barbearia && <p className="textoSuave"><strong>{barbearia.nome}</strong> · <Link className="ligacaoDestaque" href="/#escolher-barbearia">{t('publico.escolherBarbearia')}</Link></p>}
 
       <EstadoCarregamento
         aCarregar={aCarregarListas}

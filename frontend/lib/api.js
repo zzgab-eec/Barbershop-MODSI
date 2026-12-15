@@ -25,5 +25,9 @@ export async function api(caminho, { metodo = 'GET', corpo } = {}) {
   if (!resposta.ok) {
     throw new ErroApi(dados?.erro || 'erro_rede', resposta.status, dados);
   }
+  if (metodo !== 'GET' && caminho.startsWith('/admin/barbearias') && typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('barbearias-atualizadas'));
+    try { localStorage.setItem('barberflow.barbeariasAtualizadas', String(Date.now())); } catch {}
+  }
   return dados;
 }

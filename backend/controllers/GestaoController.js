@@ -1,3 +1,10 @@
+function lerFoto(valor) {
+  if (valor == null || valor === '') return null;
+  if (typeof valor !== 'string' || !/^\/api\/fotos\/[a-f0-9-]{36}\.(jpg|png|webp)$/.test(valor)) throw erroHttp(400, 'foto_invalida');
+  if (!require('node:fs').existsSync(require('node:path').join(__dirname, '../uploads/barbeiros', valor.split('/').pop()))) throw erroHttp(400, 'foto_invalida');
+  return valor;
+}
+
 const bcrypt = require('bcryptjs');
 const pool = require('../config/db');
 const Gestao = require('../models/Gestao');
@@ -46,6 +53,7 @@ function lerServico(corpo) {
     nome_en: textoObrigatorio(corpo?.nome_en, 2, 80, 'nome_servico_invalido'),
     descricao_pt: textoOpcional(corpo?.descricao_pt, 255, 'descricao_invalida'),
     descricao_en: textoOpcional(corpo?.descricao_en, 255, 'descricao_invalida'),
+    foto: lerFoto(corpo?.foto),
     duracao_base_min: duracao,
     preco,
     ativo: lerBooleano(corpo?.ativo, true),
@@ -160,15 +168,16 @@ async function criarBarbeiro(req, res, next) {
     if (Buffer.byteLength(password, 'utf8') > 72) throw erroHttp(400, 'password_demasiado_longa');
     const telefone = lerTelefone(req.body?.telefone);
     const especialidade = textoOpcional(req.body?.especialidade, 100, 'especialidade_invalida');
+    const foto = lerFoto(req.body?.foto);
     const passwordHash = await bcrypt.hash(password, 10);
 
     let id;
     try {
       id = await emTransacao((ligacao) =>
-        Gestao.criarBarbeiro(ligacao, req.idBarbearia, { nome, email, passwordHash, telefone, especialidade })
+        Gestao.criarBarbeiro(ligacao, req.idBarbearia, { nome, email, passwordHash, telefone, especialidade, foto })
       );
     } catch (erro) {
-      if (erro.code === 'ER_DUP_ENTRY') throw erroHttp(409, 'email_em_uso');
+      if (erro.code === 'ER_DUP_ENTRY') throw erroHttp(409, erro.sqlMessage?.includes('uq_utilizador_telefone') ? 'telefone_em_uso' : 'email_em_uso');
       throw erro;
     }
     await registarAtividade(req, 'barbeiro_criado', `#${id} ${email}`);
@@ -188,6 +197,10 @@ async function atualizarBarbeiro(req, res, next) {
       especialidade: textoOpcional(req.body?.especialidade, 100, 'especialidade_invalida'),
       ativo: lerBooleano(req.body?.ativo),
     };
+    if (Object.hasOwn(req.body, 'email')) {
+      dados.email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+      if (!EMAIL.test(dados.email) || dados.email.length > 150) throw erroHttp(400, 'email_invalido');
+    }
     await emTransacao(async (ligacao) => {
       const barbeiro = await Gestao.barbeiroDaBarbearia(ligacao, req.idBarbearia, idBarbeiro);
       if (!barbeiro) throw erroHttp(404, 'barbeiro_inexistente');
@@ -199,11 +212,15 @@ async function atualizarBarbeiro(req, res, next) {
           throw erro;
         }
       }
+      if (Object.hasOwn(req.body, 'foto')) {
+        dados.foto = req.body.foto === barbeiro.foto ? barbeiro.foto : lerFoto(req.body.foto);
+      } else dados.foto = barbeiro.foto;
       await Gestao.atualizarBarbeiro(ligacao, barbeiro, dados);
       await registarAtividade(req, 'barbeiro_alterado', `#${idBarbeiro}${dados.ativo ? '' : ' (inativo)'}`, ligacao);
     });
     res.json({ id_barbeiro: idBarbeiro });
   } catch (erro) {
+    if (erro.code === 'ER_DUP_ENTRY') return next(erroHttp(409, erro.sqlMessage?.includes('uq_utilizador_telefone') ? 'telefone_em_uso' : 'email_em_uso'));
     next(erro);
   }
 }

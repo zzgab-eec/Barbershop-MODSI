@@ -1,0 +1,5 @@
+'use client';
+import { useBarbeariaPublica } from '@/lib/barbearia-publica';
+import { useT } from '@/lib/i18n';
+import EstadoCarregamento from './EstadoCarregamento';
+export default function SeletorBarbearia(){const t=useT();const d=useBarbeariaPublica();return <section className="seletorBarbeariaPublica" aria-labelledby="escolher-barbearia"><div className="contentor"><h2 id="escolher-barbearia">{t('publico.escolherBarbearia')}</h2><p className="seccaoSubtitulo">{t('publico.escolherAjuda')}</p><EstadoCarregamento aCarregar={d.aCarregar} erro={d.erro} onTentar={d.recarregar} vazio={!d.barbearias.length}><div className="barbeariasOpcoes" role="group" aria-label={t('publico.escolherBarbearia')}>{d.barbearias.map(b=><button type="button" className={'barbeariaOpcao'+(d.idBarbearia===b.id_barbearia?' ativa':'')} aria-pressed={d.idBarbearia===b.id_barbearia} key={b.id_barbearia} onClick={()=>d.escolher(b.id_barbearia)}><strong>{b.nome}</strong>{b.morada && <span>{b.morada}</span>}</button>)}</div></EstadoCarregamento></div></section>;}

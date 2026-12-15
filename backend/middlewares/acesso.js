@@ -12,6 +12,7 @@ function podeGerirBarbeiro(utilizador, barbeiro) {
 async function acessoBarbeiro(req, res, next) {
   try {
     if (!req.utilizador) throw erroHttp(401, 'nao_autenticado');
+    if (!req.utilizador.telefone) throw erroHttp(403, 'telefone_obrigatorio');
     const idBarbeiro = idPositivo(req.params.idBarbeiro, 'barbeiro_invalido');
     if (!['barbeiro', 'gestor', 'admin'].includes(req.utilizador.perfil)) throw erroHttp(403, 'sem_permissao');
     if (req.utilizador.perfil === 'barbeiro' && !req.utilizador.id_barbeiro) throw erroHttp(403, 'barbeiro_desativado');

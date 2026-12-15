@@ -25,6 +25,7 @@ function exigirSessao(req, res, next) {
 function exigirPerfil(...perfis) {
   return (req, res, next) => {
     if (!req.utilizador) return next(erroHttp(401, 'nao_autenticado'));
+    if (!req.utilizador.telefone) return next(erroHttp(403, 'telefone_obrigatorio'));
     if (!perfis.includes(req.utilizador.perfil)) return next(erroHttp(403, 'sem_permissao'));
     next();
   };
