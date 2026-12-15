@@ -7,10 +7,11 @@ import { useApi } from '@/lib/useApi';
 import { useGestao } from '@/lib/gestao';
 import { mensagemErro } from '@/lib/erros';
 import { formatoPreco } from '@/lib/formatos';
+import CampoFotoBarbeiro from '@/components/CampoFotoBarbeiro';
 import EstadoCarregamento from '@/components/EstadoCarregamento';
 
 const DURACOES = Array.from({ length: 35 }, (_, i) => 10 + i * 5);
-const VAZIO = { nome_pt: '', nome_en: '', descricao_pt: '', descricao_en: '', duracao_base_min: 30, preco: '10', ativo: true };
+const VAZIO = { nome_pt: '', nome_en: '', descricao_pt: '', descricao_en: '', duracao_base_min: 30, preco: '10', ativo: true, foto: null };
 
 function FormularioServico({ inicial, onGuardado, onCancelar }) {
   const t = useT();
@@ -42,6 +43,7 @@ function FormularioServico({ inicial, onGuardado, onCancelar }) {
         duracao_base_min: Number(campos.duracao_base_min),
         preco: Math.round(preco * 100) / 100,
         ativo: campos.ativo,
+        foto: campos.foto ?? null,
       };
       if (inicial) await api(caminho(`/gestao/servicos/${inicial.id_servico}`), { metodo: 'PUT', corpo });
       else await api(caminho('/gestao/servicos'), { metodo: 'POST', corpo });
@@ -55,6 +57,7 @@ function FormularioServico({ inicial, onGuardado, onCancelar }) {
   return (
     <form className="cartao blocoFicha formulario" onSubmit={guardar}>
       <h2>{t(inicial ? 'gestao.servicos.editar' : 'gestao.servicos.novo')}</h2>
+      <CampoFotoBarbeiro tipo="servicos" foto={campos.foto} onMudar={foto=>setCampos(atual=>({...atual,foto}))} onOcupado={setAEnviar} />
       <div className="grelhaCampos">
         <label className="campo">
           <span>{t('gestao.servicos.nomePt')}</span>
@@ -158,6 +161,7 @@ export default function ServicosGestao() {
                 {servicos.dados?.map((s) => (
                   <tr key={s.id_servico} className={s.ativo ? '' : 'linhaInativa'}>
                     <td>
+                      {s.foto && <img className="fotoServicoMiniatura" src={s.foto} alt="" />}
                       {idioma === 'en' ? s.nome_en : s.nome_pt}
                       <span className="textoSuave celulaSecundaria">{idioma === 'en' ? s.nome_pt : s.nome_en}</span>
                     </td>

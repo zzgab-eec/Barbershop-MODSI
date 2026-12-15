@@ -1,0 +1,2 @@
+USE barberflow;
+ALTER TABLE utilizador ADD COLUMN telefone_unico VARCHAR(20) GENERATED ALWAYS AS (CASE WHEN CHAR_LENGTH(REPLACE(REPLACE(telefone, ' ', ''), '+', '')) = 9 THEN CONCAT('351', REPLACE(REPLACE(telefone, ' ', ''), '+', '')) WHEN LEFT(REPLACE(REPLACE(telefone, ' ', ''), '+', ''), 2) = '00' THEN SUBSTRING(REPLACE(REPLACE(telefone, ' ', ''), '+', ''), 3) ELSE NULLIF(REPLACE(REPLACE(telefone, ' ', ''), '+', ''), '') END) STORED, ADD CONSTRAINT uq_utilizador_telefone UNIQUE (telefone_unico);

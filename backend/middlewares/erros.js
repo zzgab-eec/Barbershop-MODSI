@@ -25,6 +25,9 @@ function rotaInexistente(req, res) {
 }
 
 function tratarErro(erro, req, res, next) {
+  if (erro.code === 'ER_DUP_ENTRY' && erro.sqlMessage?.includes('uq_utilizador_telefone')) {
+    erro.estado = 409; erro.codigo = 'telefone_em_uso';
+  }
   let estado = erro.estado;
   let codigo = erro.codigo;
   if (!estado && erro.type && erro.status >= 400 && erro.status < 500) {

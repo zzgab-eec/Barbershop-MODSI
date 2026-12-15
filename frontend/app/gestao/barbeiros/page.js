@@ -7,7 +7,9 @@ import { useT } from '@/lib/i18n';
 import { useApi } from '@/lib/useApi';
 import { useGestao } from '@/lib/gestao';
 import { mensagemErro } from '@/lib/erros';
-import { iniciais } from '@/lib/texto';
+import TransferirBarbeiro from '@/components/TransferirBarbeiro';
+import FotoBarbeiro from '@/components/FotoBarbeiro';
+import CampoFotoBarbeiro from '@/components/CampoFotoBarbeiro';
 import EstadoCarregamento from '@/components/EstadoCarregamento';
 
 function erroBarbeiro(t, falha) {
@@ -17,7 +19,7 @@ function erroBarbeiro(t, falha) {
 function FormularioNovo({ onGuardado, onCancelar }) {
   const t = useT();
   const { caminho } = useGestao();
-  const [campos, setCampos] = useState({ nome: '', email: '', telefone: '', especialidade: '', password: '' });
+  const [campos, setCampos] = useState({ nome: '', email: '', telefone: '', especialidade: '', password: '', foto: null });
   const [erro, setErro] = useState('');
   const [aEnviar, setAEnviar] = useState(false);
 
@@ -45,6 +47,7 @@ function FormularioNovo({ onGuardado, onCancelar }) {
   return (
     <form className="cartao blocoFicha formulario" onSubmit={guardar}>
       <h2>{t('gestao.barbeiros.novo')}</h2>
+      <CampoFotoBarbeiro foto={campos.foto} onMudar={foto=>setCampos(atual=>({...atual,foto}))} onOcupado={setAEnviar} />
       <div className="grelhaCampos">
         <label className="campo">
           <span>{t('login.nome')}</span>
@@ -94,9 +97,11 @@ function CartaoBarbeiro({ barbeiro, onGuardado }) {
   const [aEditar, setAEditar] = useState(false);
   const [campos, setCampos] = useState({
     nome: barbeiro.nome,
+    email: barbeiro.email,
     telefone: barbeiro.telefone ?? '',
     especialidade: barbeiro.especialidade ?? '',
-    ativo: barbeiro.ativo,
+    ativo: barbeiro.ativo && barbeiro.conta_ativa,
+    foto: barbeiro.foto ?? null,
   });
   const [erro, setErro] = useState('');
   const [aEnviar, setAEnviar] = useState(false);
@@ -127,7 +132,7 @@ function CartaoBarbeiro({ barbeiro, onGuardado }) {
   return (
     <li className={`cartao cartaoEquipa${barbeiro.ativo ? '' : ' linhaInativa'}`}>
       <div className="cartaoEquipaTopo">
-        <span className="avatar" aria-hidden="true">{iniciais(barbeiro.nome)}</span>
+        <FotoBarbeiro key={barbeiro.foto} foto={barbeiro.foto} nome={barbeiro.nome} />
         <div className="cartaoEquipaTexto">
           <h3>{barbeiro.nome}</h3>
           <span>{barbeiro.especialidade || t('gestao.barbeiros.semEspecialidade')}</span>
@@ -142,10 +147,15 @@ function CartaoBarbeiro({ barbeiro, onGuardado }) {
       </p>
       {aEditar ? (
         <form className="painelAlteracao formulario" onSubmit={guardar}>
-          <div className="grelhaCampos">
+          <CampoFotoBarbeiro foto={campos.foto} onMudar={foto=>setCampos(atual=>({...atual,foto}))} onOcupado={setAEnviar} />
+      <div className="grelhaCampos">
             <label className="campo">
               <span>{t('login.nome')}</span>
               <input name="nome" value={campos.nome} onChange={mudar} required minLength={2} maxLength={100} />
+            </label>
+            <label className="campo">
+              <span>{t('login.email')}</span>
+              <input name="email" type="email" value={campos.email} onChange={mudar} required maxLength={150} autoComplete="off" />
             </label>
             <label className="campo">
               <span>{t('login.telefone')}</span>
@@ -177,6 +187,7 @@ function CartaoBarbeiro({ barbeiro, onGuardado }) {
           )}
         </div>
       )}
+      {!aEditar && <TransferirBarbeiro barbeiro={barbeiro} onGuardado={onGuardado} />}
     </li>
   );
 }
@@ -222,7 +233,7 @@ export default function BarbeirosGestao() {
           ) : (
             <ul className="grelhaEquipa">
               {barbeiros.dados?.map((b) => (
-                <CartaoBarbeiro key={`${b.id_barbeiro}-${b.ativo}-${b.nome}-${b.especialidade}`} barbeiro={b} onGuardado={guardado} />
+                <CartaoBarbeiro key={`${b.id_barbeiro}-${b.ativo}-${b.nome}-${b.email}-${b.especialidade}-${b.foto}-${b.conta_ativa}`} barbeiro={b} onGuardado={guardado} />
               ))}
             </ul>
           )}

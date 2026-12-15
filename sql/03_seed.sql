@@ -5,9 +5,9 @@ SET FOREIGN_KEY_CHECKS = 0;
 INSERT INTO utilizador (id_utilizador, nome, email, password_hash, google_id, telefone, perfil, idioma, ativo, criado_em) VALUES
   (1, 'Ana Ribeiro', 'admin@barberflow.test', '$2a$10$15OkNy0MyghfH.xe6RoLgecLoOngQYAEzG9mPaq7.HL16nOBLuYRa', NULL, '910000001', 'admin', 'pt', TRUE, '2026-08-20 10:00:00'),
   (2, 'Rui Moreira', 'gestor@barberflow.test', '$2a$10$15OkNy0MyghfH.xe6RoLgecLoOngQYAEzG9mPaq7.HL16nOBLuYRa', NULL, '910000002', 'gestor', 'pt', TRUE, '2026-08-20 10:00:00'),
-  (3, 'Tiago Martins', 'barbeiro@barberflow.test', '$2a$10$15OkNy0MyghfH.xe6RoLgecLoOngQYAEzG9mPaq7.HL16nOBLuYRa', NULL, '910000003', 'barbeiro', 'pt', TRUE, '2026-08-20 10:00:00'),
+  (3, 'Tiago Martins', 'tiago.martins@barberflow.test', '$2a$10$15OkNy0MyghfH.xe6RoLgecLoOngQYAEzG9mPaq7.HL16nOBLuYRa', NULL, '910000003', 'barbeiro', 'pt', TRUE, '2026-08-20 10:00:00'),
   (4, 'Bruno Costa', 'bruno.costa@barberflow.test', '$2a$10$15OkNy0MyghfH.xe6RoLgecLoOngQYAEzG9mPaq7.HL16nOBLuYRa', NULL, '910000004', 'barbeiro', 'pt', TRUE, '2026-08-20 10:00:00'),
-  (5, 'Hugo Ferreira', 'hugo.ferreira@barberflow.test', '$2a$10$15OkNy0MyghfH.xe6RoLgecLoOngQYAEzG9mPaq7.HL16nOBLuYRa', NULL, '910000005', 'barbeiro', 'en', TRUE, '2026-08-20 10:00:00'),
+  (5, 'Hugo Ferreira', 'hugo.ferreira@barberflow.test', '$2a$10$15OkNy0MyghfH.xe6RoLgecLoOngQYAEzG9mPaq7.HL16nOBLuYRa', NULL, '910000005', 'barbeiro', 'en', FALSE, '2026-08-20 10:00:00'),
   (6, 'Miguel Santos', 'cliente@barberflow.test', '$2a$10$15OkNy0MyghfH.xe6RoLgecLoOngQYAEzG9mPaq7.HL16nOBLuYRa', NULL, '920000006', 'cliente', 'pt', TRUE, '2026-08-27 18:30:00'),
   (7, 'João Pereira', 'joao.pereira@exemplo.test', '$2a$10$15OkNy0MyghfH.xe6RoLgecLoOngQYAEzG9mPaq7.HL16nOBLuYRa', NULL, '920000007', 'cliente', 'pt', TRUE, '2026-08-28 18:30:00'),
   (8, 'Pedro Oliveira', 'pedro.oliveira@exemplo.test', '$2a$10$15OkNy0MyghfH.xe6RoLgecLoOngQYAEzG9mPaq7.HL16nOBLuYRa', NULL, '920000008', 'cliente', 'pt', TRUE, '2026-08-21 18:30:00'),
@@ -23,13 +23,13 @@ INSERT INTO utilizador (id_utilizador, nome, email, password_hash, google_id, te
   (18, 'Carlos Inativo', 'carlos.inativo@exemplo.test', '$2a$10$15OkNy0MyghfH.xe6RoLgecLoOngQYAEzG9mPaq7.HL16nOBLuYRa', NULL, '920009999', 'cliente', 'pt', FALSE, '2026-08-23 18:30:00');
 
 INSERT INTO barbearia (id_barbearia, nome, morada, telefone, hora_abertura, hora_fecho, id_gestor, ativa) VALUES
-  (1, 'BarberFlow Demo', 'Rua do Exemplo, 100, 4000-000 Porto', '220000000', '09:00:00', '19:00:00', 2, TRUE),
+  (1, 'BarberFlow Demo', 'R. Dr. António Bernardino de Almeida 431', '910000000', '09:00:00', '19:00:00', 2, TRUE),
   (2, 'BarberFlow Gaia (encerrada)', 'Avenida Fictícia, 25, 4400-000 Vila Nova de Gaia', '220000001', '10:00:00', '18:00:00', 2, FALSE);
 
 INSERT INTO barbeiro (id_barbeiro, id_utilizador, id_barbearia, especialidade, foto, ativo) VALUES
   (1, 3, 1, 'Degradês e cortes clássicos', '/img/barbeiros/barbeiro-1.jpg', TRUE),
   (2, 4, 1, 'Barba e toalha quente', '/img/barbeiros/barbeiro-2.jpg', TRUE),
-  (3, 5, 1, 'Cortes infantis e tesoura', '/img/barbeiros/barbeiro-3.jpg', TRUE);
+  (3, 5, 1, 'Cortes infantis e tesoura', '/img/barbeiros/barbeiro-3.jpg', FALSE);
 
 INSERT INTO servico (id_servico, id_barbearia, nome_pt, nome_en, descricao_pt, descricao_en, duracao_base_min, preco, ativo) VALUES
   (1, 1, 'Corte', 'Haircut', 'Corte à máquina e tesoura, com lavagem.', 'Clipper and scissor cut, with wash.', 30, 12.0, TRUE),

@@ -1,0 +1,11 @@
+'use client';
+import { useState } from 'react';
+import Link from 'next/link';
+import { useT } from '@/lib/i18n';
+import { api } from '@/lib/api';
+import { mensagemErro } from '@/lib/erros';
+export default function RecuperarPassword({ token = null }) {
+  const t=useT();const [email,setEmail]=useState('');const [password,setPassword]=useState('');const [confirmar,setConfirmar]=useState('');const [erro,setErro]=useState('');const [enviar,setEnviar]=useState(false);const [feito,setFeito]=useState(false);
+  async function guardar(e){e.preventDefault();setErro('');if(token && password!==confirmar){setErro(t('meuPerfil.passwordsDiferentes'));return;}setEnviar(true);try{await api(token?'/auth/repor-password':'/auth/recuperar-password',{metodo:'POST',corpo:token?{token,password}:{email}});setFeito(true);setPassword('');setConfirmar('');}catch(e){setErro(mensagemErro(t,e));}finally{setEnviar(false);}}
+  return <div className="paginaEstreita"><div className="cartao cartaoFormulario"><h1>{t(token?'recuperacao.repor':'recuperacao.titulo')}</h1>{feito ? <p role="status" className="mensagemSucesso">{t(token?'recuperacao.alterada':'recuperacao.enviada')}</p> : <form className="formulario" onSubmit={guardar}>{token ? <><label className="campo"><span>{t('meuPerfil.passwordNova')}</span><input type="password" autoComplete="new-password" required minLength={8} maxLength={72} value={password} onChange={e=>setPassword(e.target.value)}/></label><label className="campo"><span>{t('meuPerfil.passwordConfirmar')}</span><input type="password" autoComplete="new-password" required minLength={8} maxLength={72} value={confirmar} onChange={e=>setConfirmar(e.target.value)}/></label></> : <><p className="textoSuave">{t('recuperacao.ajuda')}</p><label className="campo"><span>{t('login.email')}</span><input type="email" autoComplete="email" required maxLength={150} value={email} onChange={e=>setEmail(e.target.value)}/></label></>}{erro && <p className="mensagemErro" role="alert">{erro}</p>}<button type="submit" className="botao" disabled={enviar}>{t(enviar?'geral.aEnviar':token?'recuperacao.guardar':'recuperacao.enviar')}</button></form>}<Link className="ligacaoTexto" href="/login">{t('recuperacao.voltar')}</Link></div></div>;
+}

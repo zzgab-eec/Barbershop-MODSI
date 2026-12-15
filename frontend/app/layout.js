@@ -2,6 +2,7 @@ import './globals.css';
 import { cookies } from 'next/headers';
 import { FornecedorIdioma } from '@/lib/i18n';
 import { FornecedorSessao } from '@/lib/sessao';
+import { FornecedorBarbeariaPublica } from '@/lib/barbearia-publica';
 import Cabecalho from '@/components/Cabecalho';
 import Rodape from '@/components/Rodape';
 
@@ -25,9 +26,11 @@ export default async function RootLayout({ children }) {
       <body>
         <FornecedorIdioma idiomaInicial={idioma}>
           <FornecedorSessao>
+            <FornecedorBarbeariaPublica>
             <Cabecalho />
             <main>{children}</main>
             <Rodape />
+            </FornecedorBarbeariaPublica>
           </FornecedorSessao>
         </FornecedorIdioma>
       </body>

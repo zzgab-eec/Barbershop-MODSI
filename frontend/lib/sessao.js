@@ -1,11 +1,14 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 
 const SessaoContexto = createContext(null);
 
 export function FornecedorSessao({ children }) {
+  const caminho = usePathname();
+  const router = useRouter();
   const [utilizador, setUtilizador] = useState(null);
   const [aCarregar, setACarregar] = useState(true);
 
@@ -19,6 +22,10 @@ export function FornecedorSessao({ children }) {
       ativo = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!aCarregar && utilizador && !utilizador.telefone && caminho !== '/perfil') router.replace('/perfil');
+  }, [aCarregar, utilizador, caminho, router]);
 
   const sair = useCallback(async () => {
     await api('/auth/sair', { metodo: 'POST' }).catch(() => null);

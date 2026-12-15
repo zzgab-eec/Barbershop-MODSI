@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/api';
-import { useIdioma } from '@/lib/i18n';
+import { useIdioma, useT } from '@/lib/i18n';
 
 const CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '';
 export const GOOGLE_CONFIGURADO = CLIENT_ID.endsWith('.apps.googleusercontent.com') && !CLIENT_ID.startsWith('o_teu');
@@ -26,6 +26,7 @@ function carregarScript() {
 
 export default function BotaoGoogle({ onEntrar, onErro, onIndisponivel }) {
   const { idioma } = useIdioma();
+  const t = useT();
   const contentor = useRef(null);
   const respostas = useRef({ onEntrar, onErro, onIndisponivel });
   const [indisponivel, setIndisponivel] = useState(!GOOGLE_CONFIGURADO);
@@ -51,12 +52,12 @@ export default function BotaoGoogle({ onEntrar, onErro, onIndisponivel }) {
         });
         contentor.current.innerHTML = '';
         window.google.accounts.id.renderButton(contentor.current, {
-          theme: 'filled_black',
+          theme: 'outline',
           size: 'large',
-          shape: 'pill',
+          shape: 'rectangular',
           text: 'continue_with',
           locale: idioma,
-          width: 300,
+          width: 340,
         });
       })
       .catch(() => {
@@ -69,6 +70,6 @@ export default function BotaoGoogle({ onEntrar, onErro, onIndisponivel }) {
     };
   }, [idioma]);
 
-  if (indisponivel) return null;
+  if (indisponivel) return <div className="googleIndisponivel"><button type="button" className="googleAlternativa" disabled><span aria-hidden="true">G</span>{t('login.continuarGoogle')}</button><small>{t('login.googleIndisponivel')}</small></div>;
   return <div ref={contentor} className="botaoGoogle" />;
 }

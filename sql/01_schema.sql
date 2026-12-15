@@ -16,6 +16,8 @@ CREATE TABLE utilizador (
   idioma         ENUM('pt','en') NOT NULL DEFAULT 'pt',
   ativo          BOOLEAN NOT NULL DEFAULT TRUE,
   criado_em      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  telefone_unico VARCHAR(20) GENERATED ALWAYS AS (CASE WHEN CHAR_LENGTH(REPLACE(REPLACE(telefone, ' ', ''), '+', '')) = 9 THEN CONCAT('351', REPLACE(REPLACE(telefone, ' ', ''), '+', '')) WHEN LEFT(REPLACE(REPLACE(telefone, ' ', ''), '+', ''), 2) = '00' THEN SUBSTRING(REPLACE(REPLACE(telefone, ' ', ''), '+', ''), 3) ELSE NULLIF(REPLACE(REPLACE(telefone, ' ', ''), '+', ''), '') END) STORED,
+  CONSTRAINT uq_utilizador_telefone UNIQUE (telefone_unico),
   CONSTRAINT uq_utilizador_email     UNIQUE (email),
   CONSTRAINT uq_utilizador_google_id UNIQUE (google_id),
   CONSTRAINT chk_utilizador_login    CHECK (password_hash IS NOT NULL OR google_id IS NOT NULL),
@@ -48,6 +50,7 @@ CREATE TABLE barbeiro (
 ) ENGINE=InnoDB;
 
 CREATE TABLE servico (
+  foto VARCHAR(255) NULL,
   id_servico        INT AUTO_INCREMENT PRIMARY KEY,
   id_barbearia      INT NOT NULL,
   nome_pt           VARCHAR(80)  NOT NULL,
@@ -159,4 +162,14 @@ CREATE TABLE IF NOT EXISTS sessions (
   expires        INT UNSIGNED NOT NULL,
   data           MEDIUMTEXT COLLATE utf8mb4_bin,
   PRIMARY KEY (session_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS recuperacao_password (
+  token_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+  id_utilizador INT NOT NULL,
+  expira_em DATETIME NOT NULL,
+  criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_recuperacao_utilizador FOREIGN KEY (id_utilizador) REFERENCES utilizador(id_utilizador) ON DELETE CASCADE,
+  INDEX idx_recuperacao_utilizador (id_utilizador),
+  INDEX idx_recuperacao_expira (expira_em)
 ) ENGINE=InnoDB;

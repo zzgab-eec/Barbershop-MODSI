@@ -7,6 +7,8 @@ const { acessoBarbeiro } = require('../middlewares/acesso');
 
 const router = express.Router();
 
+router.get('/:idBarbeiro/diario', acessoBarbeiro, require('../controllers/DiarioController').listar);
+router.put('/:idBarbeiro/diario/:idMarcacao', acessoBarbeiro, require('../controllers/DiarioController').guardar);
 router.get('/:idBarbeiro/agenda', acessoBarbeiro, AgendaController.dia);
 router.get('/:idBarbeiro/clientes', acessoBarbeiro, ClienteController.lista);
 router.get('/:idBarbeiro/clientes/:idCliente', acessoBarbeiro, ClienteController.ficha);

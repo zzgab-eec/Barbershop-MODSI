@@ -13,6 +13,7 @@ function lerDados(corpo) {
     telefone = telefone.trim() || null;
     if (telefone && !TELEFONE.test(telefone)) throw erroHttp(400, 'telefone_invalido');
   }
+  if (!telefone) throw erroHttp(400, 'telefone_obrigatorio');
   if (!['pt', 'en'].includes(corpo?.idioma)) throw erroHttp(400, 'idioma_invalido');
   return { nome, telefone, idioma: corpo.idioma };
 }

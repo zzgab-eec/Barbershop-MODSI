@@ -1,0 +1,6 @@
+Scripts de verificação usados durante esta conversa (15 ficheiros).
+
+Foram preservados sem alterações, tal como pedidos, juntamente com o teste antigo ../fumo.js.
+São registos dos testes executados em diferentes fases; não constituem uma suite atualizada nem devem ser executados todos sobre a base de dados de trabalho. Alguns criam contas ou marcações temporárias, precisam de API local e usam contas de demonstração e o layout original outputs/barberflow. Os testes de vídeo dependem da ferramenta FFmpeg usada na sessão. As regras e alguns emails foram alterados depois de certos testes.
+
+Para reexecutar os scripts históricos sem alterar o código, repor o projeto no layout <pasta>/outputs/barberflow, abrir um terminal em <pasta>, configurar o .env e arrancar os serviços. Usar uma base de dados de teste separada. Não executar os testes antigos na base que contém os dados a preservar.

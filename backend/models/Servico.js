@@ -7,7 +7,7 @@ async function listarAtivos(idBarbearia, idioma) {
             ${en ? 'nome_en' : 'nome_pt'}           AS nome,
             ${en ? 'descricao_en' : 'descricao_pt'} AS descricao,
             duracao_base_min,
-            preco
+            preco, foto
      FROM servico
      WHERE id_barbearia = ? AND ativo = TRUE
      ORDER BY id_servico`,
