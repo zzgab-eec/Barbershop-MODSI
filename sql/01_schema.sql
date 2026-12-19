@@ -33,6 +33,7 @@ CREATE TABLE barbearia (
   hora_fecho     TIME NOT NULL DEFAULT '19:00:00',
   id_gestor      INT NOT NULL,
   ativa          BOOLEAN NOT NULL DEFAULT TRUE,
+  removido_em    DATETIME NULL DEFAULT NULL,
   CONSTRAINT fk_barbearia_gestor FOREIGN KEY (id_gestor) REFERENCES utilizador(id_utilizador),
   CONSTRAINT chk_barbearia_horario CHECK (hora_fecho > hora_abertura)
 ) ENGINE=InnoDB;
@@ -44,6 +45,7 @@ CREATE TABLE barbeiro (
   especialidade  VARCHAR(100) NULL,
   foto           VARCHAR(255) NULL,
   ativo          BOOLEAN NOT NULL DEFAULT TRUE,
+  removido_em    DATETIME NULL DEFAULT NULL,
   CONSTRAINT uq_barbeiro_utilizador UNIQUE (id_utilizador),
   CONSTRAINT fk_barbeiro_utilizador FOREIGN KEY (id_utilizador) REFERENCES utilizador(id_utilizador),
   CONSTRAINT fk_barbeiro_barbearia  FOREIGN KEY (id_barbearia)  REFERENCES barbearia(id_barbearia)

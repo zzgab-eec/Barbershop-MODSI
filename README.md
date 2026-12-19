@@ -1,96 +1,73 @@
 # BarberFlow — Barbershop-MODSI
 
-Sistema de gestão para barbearias pequenas e independentes (1 a 5 barbeiros),
-desenvolvido para a unidade curricular de MODSI 2026/2027 (ISEP).
+Aplicação de gestão de barbearias desenvolvida para a unidade curricular de **MODSI, ISEP, 2026/2027**. Permite gerir vários espaços e acompanhar o percurso de uma marcação, desde a escolha do serviço até ao registo do atendimento.
 
-Inclui marcações online com duração ajustada a cada cliente, agenda e diário do
-barbeiro, painel do gestor com estatísticas e back-office de administração.
+**[Aceder ao site](https://barberflow-modsi.netlify.app)**
 
-## Perfis
+## Funcionalidades
 
-| Perfil | O que faz |
+- Escolha da barbearia, com serviços, preços, equipa, fotografias, localização e horários próprios.
+- Criação de conta e entrada por email ou Google, com telemóvel obrigatório e emails e números sem duplicados.
+- Marcações com horários disponíveis por barbeiro, considerando duração do serviço, ausências e marcações existentes.
+- Cancelamento, reagendamento e consulta do histórico pelo cliente.
+- Agenda individual do barbeiro, gestão de horários e ausências, diário de atendimento e duração personalizada por cliente.
+- Gestão de serviços, preços, durações e fotografias no painel de gestão.
+- Administração de utilizadores, barbearias e barbeiros, incluindo acessos, emails e fotografias.
+- Importação de serviços entre barbearias e transferência de barbeiros, preservando o histórico.
+- Remoção de barbeiros e barbearias com verificações de marcações futuras e preservação dos dados históricos.
+- Estatísticas de faturação por mês, ano, serviço e barbeiro, e registo de atividade.
+- Interface adaptada a computador e telemóvel, em português e inglês.
+
+## Perfis de acesso
+
+| Perfil | Acesso |
 | --- | --- |
-| Visitante | Consulta serviços, barbeiros e horários livres; cria conta |
-| Cliente | Marca, cancela e reagenda; consulta o histórico |
-| Barbeiro | Agenda, duração por cliente, diário de atendimento, ausências |
-| Gestor | Serviços, barbeiros e horários, marcações, painel com gráficos |
-| Admin | Utilizadores, barbearias e registo de atividade (back-office) |
+| Visitante | Serviços, equipa, localização e disponibilidade |
+| Cliente | Marcações e histórico pessoal |
+| Barbeiro | A sua agenda, clientes, diário, horários e ausências |
+| Gestor | Gestão da barbearia, serviços, equipa, marcações e estatísticas |
+| Administrador | Gestão global de utilizadores e barbearias, estatísticas e atividade |
 
-## Tecnologias
+## Acessos de demonstração
 
-- **Frontend:** Next.js + React, CSS próprio, gráficos em SVG
-- **Backend:** Node.js + Express, organizado em MVC
-- **Base de dados:** MySQL 8 (InnoDB), acesso com `mysql2` e queries parametrizadas
-- **Autenticação:** local (bcrypt + sessão) e Google Identity Services
-- **Idiomas:** português e inglês
+| Perfil | Nome | Email |
+| --- | --- | --- |
+| Administrador | Ana Ribeiro | admin@barberflow.test |
+| Barbeiro | Carlos Azevedo | carlos@barberflow.test |
+| Barbeiro | David Leite | david@barberflow.test |
+| Barbeiro | Diogo Ferreira | df@barberflow.test |
+| Barbeiro | Gabriel Couto | gabriel@barberflow.test |
 
-## Estrutura
+**Palavra-passe destas contas:** `BarberFlow2026!`
+
+São contas de demonstração da aplicação, não caixas de correio. A conta de administrador permite explorar a gestão na apresentação do trabalho.
+
+## Tecnologias e publicação
+
+| Camada | Tecnologia |
+| --- | --- |
+| Interface | Next.js, React, CSS e gráficos em SVG |
+| API | Node.js e Express, com organização MVC |
+| Base de dados online | TiDB Cloud Starter, compatível com MySQL |
+| Acesso aos dados | mysql2 e consultas parametrizadas |
+| Autenticação | bcrypt, sessões com cookies seguros e Google Identity Services |
+| Alojamento | Netlify, para o frontend e a API |
+
+## Base de dados e ficheiros
+
+A base online contém **14 tabelas e 4 vistas**, com relações entre utilizadores, barbearias, barbeiros, serviços, horários, marcações, avaliações e diários de atendimento.
+
+As alterações feitas no admin do site ficam guardadas no TiDB. As fotografias são persistidas na tabela `ficheiro_upload`; o projeto inclui também as imagens públicas e o vídeo de fundo otimizado. O site funciona sem depender do computador de desenvolvimento ou do servidor do ISEP.
+
+O dump completo e atualizado é entregue separadamente em formato `.sql`. Representa os dados no momento da exportação. Credenciais da infraestrutura, sessões exportadas e backups privados ficam fora do repositório.
+
+## Organização do projeto
 
 ```text
-barberflow/
-├── backend/      API Node.js + Express (models, controllers, routes, middlewares)
-├── frontend/     Next.js + React (páginas por perfil)
-├── sql/          01_schema.sql, 02_views.sql, 03_seed.sql
-└── .env.example  modelo das variáveis de ambiente
+backend/    API, modelos, controladores, rotas, testes e fotografias
+frontend/   Páginas, componentes, estilos, traduções e vídeo
+sql/        Esquema, vistas, dados de demonstração e migrações
+netlify/    Função que disponibiliza a API online
 ```
 
-## Como correr localmente
-
-1. Instalar Node.js 20+ e MySQL Server 8.
-2. Para uma base nova, executar apenas: sql/01_schema.sql, sql/02_views.sql, sql/03_seed.sql e sql/11_fotografias.sql, por esta ordem. O esquema inicial já inclui as colunas e tabelas adicionadas durante o desenvolvimento. Os scripts 05 a 10 e 12 são migrações para instalações antigas: não os repetir numa instalação nova. O script 04 contém exemplos de consultas.
-3. Copiar .env.example para .env, preencher os dados MySQL e definir SESSION_SECRET com pelo menos 32 caracteres aleatórios. O .env não faz parte do repositório.
-4. No PowerShell, abrir dois terminais:
-
-Frontend:
-
-~~~powershell
-cd frontend
-npm ci
-npm run dev
-~~~
-
-API:
-
-~~~powershell
-cd backend
-npm ci
-npm run dev
-~~~
-
-Site: http://localhost:3000 — API: http://localhost:4000/api/saude
-
-## Fotografias e vídeo
-
-As fotografias carregadas estão em backend/uploads/barbeiros (inclui as fotos de serviços). São públicas e estão incluídas no projeto. O script sql/11_fotografias.sql restaura as associações atuais por ID. O vídeo otimizado e a imagem inicial estão em frontend/public/videos.
-
-Para migrar uma instalação existente, preservar também a sua base de dados. Este pacote contém o esquema e os dados de demonstração; não contém uma cópia das contas e marcações atuais. Não executar 01_schema.sql numa base com dados que se pretendem manter: esse script recria a base.
-
-## Acessos à aplicação — base de dados atual
-
-| Perfil | Nome | Email de acesso | Palavra-passe |
-| --- | --- | --- | --- |
-| Administrador | Ana Ribeiro | admin@barberflow.test | BarberFlow2026! |
-| Barbeiro | Gabriel Couto | gabriel@barberflow.test | BarberFlow2026! |
-| Barbeiro | Carlos Azevedo | carlos@barberflow.test | BarberFlow2026! |
-| Barbeiro | David Leite | david@barberflow.test | BarberFlow2026! |
-| Barbeiro | Diogo Ferreira | df@barberflow.test | BarberFlow2026! |
-
-São acessos ao site, não a caixas de correio. Estes acessos e a fotografia do novo barbeiro pertencem ao snapshot atual em backup-privado. Uma instalação limpa com o seed usa os dados originais de demonstração.
-
-## Login Google
-
-Definir GOOGLE_CLIENT_ID no .env com o ID OAuth da aplicação Web e autorizar http://localhost e http://localhost:3000 no Google Cloud. Reiniciar frontend e API após alterar a configuração. Quando houver um endereço online, adicioná-lo também às origens autorizadas.
-
-## Recuperação de palavra-passe
-
-A página de entrada inclui a opção de recuperação. Em desenvolvimento, sem serviço de email configurado, as mensagens ficam em backend/outbox: abrir o ficheiro .eml com um editor e copiar o link. Os links duram 30 minutos, são de utilização única e invalidam as sessões anteriores. A pasta outbox não entra no Git.
-
-Para envio real, configurar RESEND_API_KEY e EMAIL_FROM no .env. Documentação do serviço: https://resend.com/docs/api-reference/emails/send-email . O envio real não é necessário para a demonstração local.
-
-## Testes
-
-Os testes antigos em backend/testes/fumo.js foram preservados a pedido. Algumas expectativas e contas nesses testes ainda correspondem à versão anterior. Não representam uma validação atual completa do projeto.
-
-## Várias barbearias
-
-A página principal permite escolher a barbearia ativa. O Admin pode importar os serviços de outra barbearia e transferir barbeiros. A transferência mantém conta, foto e diário, exige resolver marcações futuras confirmadas e limita o horário à abertura da barbearia de destino. Rever o horário depois de transferir. A faturação histórica permanece na barbearia do serviço original.
+Os testes existentes foram preservados. A publicação foi verificada com testes de login, permissões, disponibilidade, gestão, estatísticas e persistência de fotografias. A recuperação de palavra-passe por email depende da configuração de um serviço de envio.

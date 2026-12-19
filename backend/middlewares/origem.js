@@ -7,7 +7,7 @@ function normalizar(url) {
 }
 
 const permitidas = new Set(
-  [process.env.FRONTEND_URL || 'http://localhost:3000', `http://localhost:${process.env.API_PORT || 4000}`]
+  [process.env.FRONTEND_URL || 'http://localhost:3000', process.env.URL, process.env.DEPLOY_PRIME_URL, `http://localhost:${process.env.API_PORT || 4000}`]
     .filter(Boolean)
     .map(normalizar)
 );

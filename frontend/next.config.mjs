@@ -22,6 +22,7 @@ const POLITICA_CONTEUDO = [
 ].join('; ');
 
 const nextConfig = {
+  output: process.env.NETLIFY ? undefined : 'standalone',
   devIndicators: false,
   poweredByHeader: false,
   images: { unoptimized: true },
@@ -46,6 +47,7 @@ const nextConfig = {
     ];
   },
   async rewrites() {
+    if (process.env.NETLIFY) return [];
     return [{ source: '/api/:path*', destination: `${API_URL}/api/:path*` }];
   },
 };

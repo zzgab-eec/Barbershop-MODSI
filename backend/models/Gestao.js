@@ -45,7 +45,7 @@ async function barbeiros(idBarbearia) {
                AND m.inicio >= DATE_FORMAT(CURDATE(), '%Y-%m-01')) AS concluidas_mes
      FROM barbeiro b
      JOIN utilizador u ON u.id_utilizador = b.id_utilizador
-     WHERE b.id_barbearia = ?
+     WHERE b.id_barbearia = ? AND b.removido_em IS NULL
      ORDER BY b.ativo DESC, u.nome`,
     [idBarbearia]
   );
@@ -83,7 +83,7 @@ async function barbeiroDaBarbearia(ligacao, idBarbearia, idBarbeiro) {
   const [linhas] = await ligacao.execute(
     `SELECT b.id_barbeiro, b.id_utilizador, b.ativo, b.foto
      FROM barbeiro b
-     WHERE b.id_barbeiro = ? AND b.id_barbearia = ?
+     WHERE b.id_barbeiro = ? AND b.id_barbearia = ? AND b.removido_em IS NULL
      FOR UPDATE`,
     [idBarbeiro, idBarbearia]
   );

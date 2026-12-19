@@ -148,6 +148,7 @@ async function barbearias() {
             (SELECT COUNT(*) FROM servico s WHERE s.id_barbearia = ba.id_barbearia AND s.ativo = TRUE)  AS servicos
      FROM barbearia ba
      JOIN utilizador g ON g.id_utilizador = ba.id_gestor
+     WHERE ba.removido_em IS NULL
      ORDER BY ba.ativa DESC, ba.id_barbearia`
   );
   return linhas.map((b) => ({ ...b, ativa: Boolean(b.ativa), barbeiros: Number(b.barbeiros), servicos: Number(b.servicos) }));
@@ -173,7 +174,7 @@ async function guardarBarbearia(idBarbearia, dados) {
     const [resultado] = await pool.execute(
       `UPDATE barbearia
        SET nome = ?, morada = ?, telefone = ?, hora_abertura = ?, hora_fecho = ?, id_gestor = ?, ativa = ?
-       WHERE id_barbearia = ?`,
+       WHERE id_barbearia = ? AND removido_em IS NULL`,
       [dados.nome, dados.morada, dados.telefone, dados.hora_abertura, dados.hora_fecho, dados.id_gestor, dados.ativa, idBarbearia]
     );
     return resultado.affectedRows > 0 ? idBarbearia : null;

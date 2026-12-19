@@ -13,8 +13,8 @@ if (SEGREDO.length < 32 || SEGREDO.startsWith('muda_isto')) {
 const store = new MySQLStore(
   {
     expiration: DURACAO_MS,
-    createDatabaseTable: true,
-    clearExpired: true,
+    createDatabaseTable: process.env.BARBERFLOW_SERVERLESS !== '1',
+    clearExpired: process.env.BARBERFLOW_SERVERLESS !== '1',
     checkExpirationInterval: 15 * 60 * 1000,
   },
   pool

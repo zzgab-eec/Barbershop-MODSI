@@ -8,8 +8,8 @@ async function horasLivres(idBarbeiro, data, duracao, ignorarMarcacao = 0, idCli
        SELECT t + 15 FROM grelha WHERE t + 15 < 24 * 60
      ),
      candidatos AS (
-       SELECT TIMESTAMP(?) + INTERVAL g.t MINUTE              AS inicio,
-              TIMESTAMP(?) + INTERVAL (g.t + ?) MINUTE        AS fim
+       SELECT TIMESTAMPADD(MINUTE, g.t, TIMESTAMP(?))          AS inicio,
+              TIMESTAMPADD(MINUTE, g.t + ?, TIMESTAMP(?))     AS fim
        FROM grelha g
        JOIN horario_barbeiro h
          ON h.id_barbeiro = ?
@@ -34,7 +34,7 @@ async function horasLivres(idBarbeiro, data, duracao, ignorarMarcacao = 0, idCli
                          AND mc.estado = 'confirmada'
                          AND mc.inicio < c.fim AND mc.fim > c.inicio)
      ORDER BY hora`,
-    [data, data, duracao, idBarbeiro, data, duracao, idBarbeiro, ignorarMarcacao, idBarbeiro, idCliente || 0, ignorarMarcacao]
+    [data, duracao, data, idBarbeiro, data, duracao, idBarbeiro, ignorarMarcacao, idBarbeiro, idCliente || 0, ignorarMarcacao]
   );
   return linhas.map((l) => l.hora);
 }

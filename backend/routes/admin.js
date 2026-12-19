@@ -7,6 +7,8 @@ const router = express.Router();
 router.use(exigirPerfil('admin'));
 router.get('/estatisticas', require('../controllers/EstatisticasAdminController').obter);
 router.post('/barbeiros/:idBarbeiro/transferir', require('../controllers/TransferirBarbeiroController').transferir);
+router.delete('/barbearias/:idBarbearia', require('../controllers/RemoverController').barbearia);
+router.delete('/barbeiros/:idBarbeiro', require('../controllers/RemoverController').barbeiro);
 router.get('/resumo', AdminController.resumo);
 router.get('/utilizadores', AdminController.listarUtilizadores);
 router.put('/utilizadores/:idUtilizador/estado', AdminController.alterarEstadoUtilizador);

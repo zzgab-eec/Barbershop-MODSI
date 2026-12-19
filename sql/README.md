@@ -39,3 +39,5 @@ Executar 08_corrigir_ocupacao.sql nas instalações existentes para corrigir a v
 Executar 09_telefone_unico.sql para impedir números de telefone repetidos entre contas, incluindo variantes com espaços e o indicativo +351/00351. Antes de aplicar numa base existente, resolver eventuais duplicados. O telefone continua opcional; contas sem número não entram nesta restrição.
 
 Executar 10_recuperacao_password.sql para criar os tokens de recuperação de palavra-passe. Em desenvolvimento, os emails são guardados em backend/outbox quando não há serviço de email configurado.
+
+Executar `13_remover_registos.sql` uma vez nas instalações existentes, na base em uso. A remoção no admin arquiva barbearias e barbeiros sem apagar o histórico. Marcações futuras ou em curso impedem a remoção; antes de remover uma barbearia, transferir ou remover a sua equipa.

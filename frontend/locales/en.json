@@ -610,5 +610,16 @@
   "transferir.ok": "Barber transferred. Check the destination schedule.",
   "erro.transferencia_mesma_barbearia": "Choose another shop.",
   "erro.transferencia_desatualizada": "The barber has already moved. Refresh the list.",
-  "erro.transferencia_marcacoes": "Resolve future confirmed bookings before transferring this barber."
+  "erro.transferencia_marcacoes": "Resolve future confirmed bookings before transferring this barber.",
+  "remover.botao": "Remove",
+  "remover.confirmar": "Remove “{nome}”?",
+  "remover.barbearias": "The barbershop will disappear from management and the home page. History is preserved. Transfer or remove its barbers first.",
+  "remover.barbeiros": "The barber will disappear from the team and lose account access. Past bookings and service notes are preserved.",
+  "remover.ok": "{nome} removed successfully.",
+  "erro.remocao_com_marcacoes": "Handle outstanding bookings before removing this record.",
+  "erro.remocao_com_marcacoes_detalhe": "There are {marcacoes} future or ongoing bookings. Handle them before removing this record.",
+  "erro.remocao_com_barbeiros": "Transfer or remove this barbershop’s barbers before removing it.",
+  "erro.barbeiro_removido": "This barber was removed and the account cannot be reactivated.",
+  "recuperacao.spam": "Check your spam folder too. Wait at least one minute before requesting another link.",
+  "recuperacao.novoPedido": "Request a new link"
 }

@@ -7,6 +7,7 @@ import { useT } from '@/lib/i18n';
 import { useApi } from '@/lib/useApi';
 import { useGestao } from '@/lib/gestao';
 import { mensagemErro } from '@/lib/erros';
+import RemoverRegisto from '@/components/RemoverRegisto';
 import TransferirBarbeiro from '@/components/TransferirBarbeiro';
 import FotoBarbeiro from '@/components/FotoBarbeiro';
 import CampoFotoBarbeiro from '@/components/CampoFotoBarbeiro';
@@ -187,6 +188,7 @@ function CartaoBarbeiro({ barbeiro, onGuardado }) {
           )}
         </div>
       )}
+      {!aEditar && <RemoverRegisto tipo="barbeiros" id={barbeiro.id_barbeiro} nome={barbeiro.nome} onRemovido={onGuardado} />}
       {!aEditar && <TransferirBarbeiro barbeiro={barbeiro} onGuardado={onGuardado} />}
     </li>
   );

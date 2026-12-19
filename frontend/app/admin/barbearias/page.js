@@ -5,6 +5,7 @@ import { api } from '@/lib/api';
 import { useT } from '@/lib/i18n';
 import { useApi } from '@/lib/useApi';
 import { mensagemErro } from '@/lib/erros';
+import RemoverRegisto from '@/components/RemoverRegisto';
 import EstadoCarregamento from '@/components/EstadoCarregamento';
 
 function FormularioBarbearia({ inicial, gestores, onGuardado, onCancelar }) {
@@ -156,6 +157,7 @@ export default function BarbeariasAdmin() {
                     {t('gestao.editar')}
                   </button>
                 </div>
+                <RemoverRegisto tipo="barbearias" id={b.id_barbearia} nome={b.nome} onRemovido={guardado} />
               </li>
             ))}
           </ul>
