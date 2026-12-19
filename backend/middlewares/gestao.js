@@ -14,7 +14,7 @@ async function acessoGestao(req, res, next) {
     if (utilizador.perfil !== 'admin') throw erroHttp(403, 'sem_permissao');
     const pedida = req.query.barbearia ?? process.env.BARBEARIA_ID ?? 1;
     const idBarbearia = idPositivo(String(pedida), 'barbearia_invalida');
-    const [linhas] = await pool.execute('SELECT id_barbearia FROM barbearia WHERE id_barbearia = ?', [idBarbearia]);
+    const [linhas] = await pool.execute('SELECT id_barbearia FROM barbearia WHERE id_barbearia = ? AND removido_em IS NULL', [idBarbearia]);
     if (!linhas[0]) throw erroHttp(404, 'barbearia_inexistente');
     req.idBarbearia = idBarbearia;
     next();

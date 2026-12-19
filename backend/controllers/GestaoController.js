@@ -1,7 +1,7 @@
-function lerFoto(valor) {
+async function lerFoto(valor) {
   if (valor == null || valor === '') return null;
   if (typeof valor !== 'string' || !/^\/api\/fotos\/[a-f0-9-]{36}\.(jpg|png|webp)$/.test(valor)) throw erroHttp(400, 'foto_invalida');
-  if (!require('node:fs').existsSync(require('node:path').join(__dirname, '../uploads/barbeiros', valor.split('/').pop()))) throw erroHttp(400, 'foto_invalida');
+  if (!(await require('../utils/fotografiasPersistentes').existe(valor.split('/').pop()))) throw erroHttp(400, 'foto_invalida');
   return valor;
 }
 
@@ -41,7 +41,7 @@ function exigirCampos(corpo, campos) {
   if (campos.some((campo) => !(campo in (corpo || {})))) throw erroHttp(400, 'pedido_invalido');
 }
 
-function lerServico(corpo) {
+async function lerServico(corpo) {
   const duracao = corpo?.duracao_base_min;
   if (!Number.isInteger(duracao) || duracao < 10 || duracao > 180 || duracao % 5 !== 0) throw erroHttp(400, 'duracao_invalida');
   const preco = corpo?.preco;
@@ -53,7 +53,7 @@ function lerServico(corpo) {
     nome_en: textoObrigatorio(corpo?.nome_en, 2, 80, 'nome_servico_invalido'),
     descricao_pt: textoOpcional(corpo?.descricao_pt, 255, 'descricao_invalida'),
     descricao_en: textoOpcional(corpo?.descricao_en, 255, 'descricao_invalida'),
-    foto: lerFoto(corpo?.foto),
+    foto: await lerFoto(corpo?.foto),
     duracao_base_min: duracao,
     preco,
     ativo: lerBooleano(corpo?.ativo, true),
@@ -129,7 +129,7 @@ async function listarServicos(req, res, next) {
 
 async function criarServico(req, res, next) {
   try {
-    const dados = lerServico(req.body);
+    const dados = await lerServico(req.body);
     const id = await Gestao.criarServico(req.idBarbearia, dados);
     await registarAtividade(req, 'servico_criado', `#${id} ${dados.nome_pt}`);
     res.status(201).json({ id_servico: id });
@@ -141,7 +141,7 @@ async function criarServico(req, res, next) {
 async function atualizarServico(req, res, next) {
   try {
     const idServico = idPositivo(req.params.idServico, 'servico_invalido');
-    const dados = lerServico(req.body);
+    const dados = await lerServico(req.body);
     if (!(await Gestao.atualizarServico(req.idBarbearia, idServico, dados))) throw erroHttp(404, 'servico_inexistente');
     await registarAtividade(req, 'servico_alterado', `#${idServico} ${dados.nome_pt}${dados.ativo ? '' : ' (inativo)'}`);
     res.json({ id_servico: idServico });
@@ -168,7 +168,7 @@ async function criarBarbeiro(req, res, next) {
     if (Buffer.byteLength(password, 'utf8') > 72) throw erroHttp(400, 'password_demasiado_longa');
     const telefone = lerTelefone(req.body?.telefone);
     const especialidade = textoOpcional(req.body?.especialidade, 100, 'especialidade_invalida');
-    const foto = lerFoto(req.body?.foto);
+    const foto = await lerFoto(req.body?.foto);
     const passwordHash = await bcrypt.hash(password, 10);
 
     let id;
@@ -213,7 +213,7 @@ async function atualizarBarbeiro(req, res, next) {
         }
       }
       if (Object.hasOwn(req.body, 'foto')) {
-        dados.foto = req.body.foto === barbeiro.foto ? barbeiro.foto : lerFoto(req.body.foto);
+        dados.foto = req.body.foto === barbeiro.foto ? barbeiro.foto : await lerFoto(req.body.foto);
       } else dados.foto = barbeiro.foto;
       await Gestao.atualizarBarbeiro(ligacao, barbeiro, dados);
       await registarAtividade(req, 'barbeiro_alterado', `#${idBarbeiro}${dados.ativo ? '' : ' (inativo)'}`, ligacao);

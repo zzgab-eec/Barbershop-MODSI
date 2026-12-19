@@ -7,7 +7,7 @@ async function importar(req,res,next) {
     const origem=idPositivo(req.body?.id_origem,'barbearia_invalida');
     if(origem===destino)throw erroHttp(400,'importacao_mesma_barbearia');
     ligacao=await pool.getConnection();await ligacao.beginTransaction();
-    const [barbearias]=await ligacao.execute('SELECT id_barbearia FROM barbearia WHERE id_barbearia IN (?, ?) ORDER BY id_barbearia FOR UPDATE',[origem,destino]);
+    const [barbearias]=await ligacao.execute('SELECT id_barbearia FROM barbearia WHERE id_barbearia IN (?, ?) AND removido_em IS NULL ORDER BY id_barbearia FOR UPDATE',[origem,destino]);
     if(barbearias.length!==2)throw erroHttp(404,'barbearia_inexistente');
     const [servicos]=await ligacao.execute('SELECT * FROM servico WHERE id_barbearia = ? AND ativo = TRUE ORDER BY id_servico',[origem]);
     let importados=0;

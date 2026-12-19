@@ -202,7 +202,7 @@ export default function UtilizadoresAdmin() {
           ) : (
             <>
               <div role="region" tabIndex={0} aria-label={t('geral.tabela')} className={`tabelaContentor${lista.aCarregar ? ' aAtualizar' : ''}`}>
-                <table className="tabela">
+                <table className="tabela tabelaUtilizadores">
                   <thead>
                     <tr>
                       <th scope="col">{t('barbeiro.clientes.colNome')}</th>
@@ -211,7 +211,7 @@ export default function UtilizadoresAdmin() {
                       <th scope="col">{t('admin.utilizadores.criado')}</th>
                       <th scope="col">{t('admin.utilizadores.ultimoAcesso')}</th>
                       <th scope="col">{t('conta.colEstado')}</th>
-                      <th scope="col"><span className="soLeitor">{t('gestao.acoes')}</span></th>
+                      <th scope="col">{t('gestao.acoes')}</th>
                     </tr>
                   </thead>
                   <tbody>

@@ -46,6 +46,10 @@ async function alterarEstadoUtilizador(req, res, next) {
     const adminsAtivos = ativo ? null : await Admin.bloquearAdmins(ligacao);
     const alvo = await Admin.utilizadorParaAlterar(ligacao, idUtilizador);
     if (!alvo) throw erroHttp(404, 'utilizador_inexistente');
+    if (ativo && alvo.perfil === 'barbeiro') {
+      const [[removido]] = await ligacao.execute('SELECT id_barbeiro FROM barbeiro WHERE id_utilizador = ? AND removido_em IS NOT NULL', [idUtilizador]);
+      if (removido) throw erroHttp(409, 'barbeiro_removido');
+    }
     if (alvo.perfil === 'admin' && alvo.ativo && !ativo && adminsAtivos <= 1) {
       throw erroHttp(409, 'ultimo_admin');
     }

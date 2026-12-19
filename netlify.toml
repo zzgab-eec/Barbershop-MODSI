@@ -1,0 +1,21 @@
+[build]
+  base = "frontend"
+  command = "npm --prefix ../backend ci --omit=dev --no-audit --no-fund && npm run build"
+  publish = ".next"
+  functions = "../netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

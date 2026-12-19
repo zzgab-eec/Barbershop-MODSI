@@ -9,7 +9,11 @@ export function useApi(caminho) {
   const recursoAnterior = useRef(null);
 
   useEffect(() => {
-    if (!caminho) return undefined;
+    if (!caminho) {
+      setEstado({ dados: null, erro: null, aCarregar: false });
+      recursoAnterior.current = null;
+      return undefined;
+    }
     let ativo = true;
     const recurso = caminho.split('?')[0];
     const mesmoRecurso = recursoAnterior.current === recurso;
@@ -24,6 +28,20 @@ export function useApi(caminho) {
   }, [caminho, versao]);
 
   const recarregar = useCallback(() => setVersao((v) => v + 1), []);
+
+  useEffect(() => {
+    if (!caminho || !['/barbeiros', '/servicos', '/localizacao'].includes(caminho.split('?')[0])) return undefined;
+    const atualizar = () => recarregar();
+    const guardar = e => { if (e.key === 'barberflow.barbeariasAtualizadas') atualizar(); };
+    window.addEventListener('focus', atualizar);
+    window.addEventListener('storage', guardar);
+    window.addEventListener('barbearias-atualizadas', atualizar);
+    return () => {
+      window.removeEventListener('focus', atualizar);
+      window.removeEventListener('storage', guardar);
+      window.removeEventListener('barbearias-atualizadas', atualizar);
+    };
+  }, [caminho, recarregar]);
 
   return { ...estado, recarregar };
 }

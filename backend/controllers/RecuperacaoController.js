@@ -6,12 +6,13 @@ const { lerPassword, CUSTO_BCRYPT } = require('./AuthController');
 const hash = texto => createHash('sha256').update(texto).digest('hex');
 async function pedir(req, res, next) {
   let ligacao;
+  let token;
   try {
     const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 150) throw erroHttp(400, 'email_invalido');
+    require('../utils/emailRecuperacao').verificarConfiguracao();
     ligacao = await pool.getConnection(); await ligacao.beginTransaction();
     const [[u]] = await ligacao.execute('SELECT id_utilizador FROM utilizador WHERE email = ? AND ativo = TRUE FOR UPDATE', [email]);
-    let token;
     if (u) {
       const [[recente]] = await ligacao.execute('SELECT COUNT(*) AS n FROM recuperacao_password WHERE id_utilizador = ? AND criado_em > NOW() - INTERVAL 1 MINUTE', [u.id_utilizador]);
       if (!Number(recente.n)) {
@@ -26,7 +27,15 @@ async function pedir(req, res, next) {
       await require('../utils/emailRecuperacao').enviar(email, new URL('/repor-password?token=' + token, origem).href);
     }
     res.json({ pedido_recebido: true });
-  } catch (erro) { if (ligacao) await ligacao.rollback().catch(()=>null); if (erro.message?.startsWith('email_')) return next(erroHttp(503, 'email_indisponivel')); next(erro); } finally { ligacao?.release(); }
+  } catch (erro) {
+    if (ligacao) await ligacao.rollback().catch(() => null);
+    if (erro.message?.startsWith('email_')) {
+      if (token) await pool.execute('DELETE FROM recuperacao_password WHERE token_hash = ?', [hash(token)]).catch(() => null);
+      console.error('[recuperacao]', erro.message);
+      return next(erroHttp(503, 'email_indisponivel'));
+    }
+    next(erro);
+  } finally { ligacao?.release(); }
 }
 async function repor(req, res, next) {
   let ligacao;

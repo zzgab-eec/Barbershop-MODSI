@@ -397,7 +397,7 @@ ul {
 
 .painel {
   display: grid;
-  grid-template-columns: 220px 1fr;
+  grid-template-columns: 220px minmax(0, 1fr);
   gap: 32px;
   padding: 40px 0 64px;
 }
@@ -1118,6 +1118,7 @@ a:focus-visible {
 
 .tabelaContentor {
   overflow-x: auto;
+  max-width: 100%;
   border: 1px solid var(--linha);
   border-radius: var(--raio);
 }
@@ -1488,6 +1489,7 @@ h1[tabindex='-1']:focus {
 
 .painelConteudo {
   min-width: 0;
+  max-width: 100%;
 }
 
 .campo select {
@@ -1557,11 +1559,12 @@ h1[tabindex='-1']:focus {
 
 .grelhaGraficos {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
   gap: 14px;
 }
 
 .cartaoGrafico {
+  min-width: 0;
   padding: 18px 18px 12px;
 }
 
@@ -1571,6 +1574,8 @@ h1[tabindex='-1']:focus {
 
 .grafico {
   margin: 0;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .grafico figcaption {
@@ -1610,6 +1615,7 @@ h1[tabindex='-1']:focus {
 .grafico svg {
   display: block;
   width: 100%;
+  max-width: 100%;
   height: auto;
 }
 
@@ -1842,6 +1848,55 @@ select:focus-visible {
 .tabelaContentor:focus-visible {
   outline: 2px solid var(--destaque-forte);
   outline-offset: 2px;
+}
+
+.tabelaContentor:has(.tabelaUtilizadores) {
+  max-height: 72vh;
+  overflow: auto;
+  scrollbar-color: var(--destaque) var(--fundo-alt);
+}
+
+.tabelaUtilizadores th,
+.tabelaUtilizadores td {
+  padding-inline: 12px;
+}
+
+.tabelaUtilizadores th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.tabelaUtilizadores td:first-child {
+  min-width: 160px;
+  max-width: 240px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.tabelaUtilizadores td:nth-child(4),
+.tabelaUtilizadores td:nth-child(5) {
+  min-width: 112px;
+  white-space: normal;
+}
+
+.tabelaUtilizadores th:last-child,
+.tabelaUtilizadores td:last-child {
+  position: sticky;
+  right: 0;
+  min-width: 124px;
+  background: var(--superficie);
+  box-shadow: -1px 0 var(--linha);
+  z-index: 2;
+}
+
+.tabelaUtilizadores th:last-child {
+  background: var(--fundo-alt);
+  z-index: 3;
+}
+
+.tabelaUtilizadores .acoesLinha {
+  flex-wrap: wrap;
 }
 
 .celulaDetalhe {

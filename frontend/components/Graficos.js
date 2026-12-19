@@ -34,7 +34,8 @@ export function GraficoBarras({
   const valores = dados.flatMap((d) => d.valores);
   const semDados = dados.length === 0 || valores.every((v) => !v);
   const { maximo } = escala(Math.max(0, ...valores), inteiros);
-  const larguraUtil = LARGURA - MARGEM.esquerda - MARGEM.direita;
+  const margemEsquerda = Math.max(MARGEM.esquerda, ...[0, 0.25, 0.5, 0.75, 1].map(f => String(formatar(maximo * f)).length * 12 + 12));
+  const larguraUtil = LARGURA - margemEsquerda - MARGEM.direita;
   const alturaUtil = ALTURA - MARGEM.topo - MARGEM.baixo;
   const grupo = larguraUtil / Math.max(1, dados.length);
   const larguraBarra = Math.min(48, (grupo * 0.7) / series.length);
@@ -68,15 +69,15 @@ export function GraficoBarras({
             const y = MARGEM.topo + alturaUtil * (1 - f);
             return (
               <g key={f}>
-                <line x1={MARGEM.esquerda} x2={LARGURA - MARGEM.direita} y1={y} y2={y} className="graficoGrelha" />
-                <text x={MARGEM.esquerda - 8} y={y + 4} textAnchor="end" className="graficoEixo">
+                <line x1={margemEsquerda} x2={LARGURA - MARGEM.direita} y1={y} y2={y} className="graficoGrelha" />
+                <text x={margemEsquerda - 8} y={y + 4} textAnchor="end" className="graficoEixo">
                   {formatar(maximo * f)}
                 </text>
               </g>
             );
           })}
           {dados.map((d, i) => {
-            const centro = MARGEM.esquerda + grupo * i + grupo / 2;
+            const centro = margemEsquerda + grupo * i + grupo / 2;
             const inicio = centro - (larguraBarra * series.length) / 2;
             return (
               <g key={`${d.rotulo}-${i}`}>

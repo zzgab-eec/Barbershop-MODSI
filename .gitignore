@@ -170,3 +170,6 @@ backend/outbox/
 
 # Snapshot privado da base de dados: não enviar para o GitHub.
 backup-privado/
+
+# Estado local da publicação Netlify.
+.netlify/

@@ -610,5 +610,16 @@
   "transferir.ok": "Barbeiro transferido. Confirma o horário na barbearia de destino.",
   "erro.transferencia_mesma_barbearia": "Escolhe outra barbearia.",
   "erro.transferencia_desatualizada": "O barbeiro já mudou de barbearia. Atualiza a lista.",
-  "erro.transferencia_marcacoes": "Resolve as marcações futuras confirmadas antes de transferir o barbeiro."
+  "erro.transferencia_marcacoes": "Resolve as marcações futuras confirmadas antes de transferir o barbeiro.",
+  "remover.botao": "Remover",
+  "remover.confirmar": "Remover «{nome}»?",
+  "remover.barbearias": "A barbearia deixa de aparecer na gestão e na página principal. O histórico é preservado. Transfere ou remove primeiro os seus barbeiros.",
+  "remover.barbeiros": "O barbeiro deixa de aparecer na equipa e perde o acesso à sua conta. As marcações antigas e os diários são preservados.",
+  "remover.ok": "{nome} removido com sucesso.",
+  "erro.remocao_com_marcacoes": "Existem marcações por realizar. Trata dessas marcações antes de remover.",
+  "erro.remocao_com_marcacoes_detalhe": "Existem {marcacoes} marcações futuras ou em curso. Trata dessas marcações antes de remover.",
+  "erro.remocao_com_barbeiros": "Transfere ou remove os barbeiros desta barbearia antes de a remover.",
+  "erro.barbeiro_removido": "Este barbeiro foi removido e a sua conta não pode ser reativada.",
+  "recuperacao.spam": "Verifica também a pasta de spam. Se voltares a pedir um link, aguarda pelo menos um minuto.",
+  "recuperacao.novoPedido": "Pedir novo link"
 }
