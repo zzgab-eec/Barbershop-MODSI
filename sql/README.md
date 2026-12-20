@@ -10,7 +10,7 @@ Correr por esta ordem (no MySQL Workbench: File > Open SQL Script > executar):
 
 ## Contas de teste
 
-Palavra-passe de todas: `BarberFlow2026!`
+Os acessos de demonstração são fornecidos separadamente para a apresentação do trabalho.
 
 | Perfil | Email |
 | --- | --- |
