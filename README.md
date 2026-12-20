@@ -28,20 +28,6 @@ Aplicação de gestão de barbearias desenvolvida para a unidade curricular de *
 | Gestor | Gestão da barbearia, serviços, equipa, marcações e estatísticas |
 | Administrador | Gestão global de utilizadores e barbearias, estatísticas e atividade |
 
-## Acessos de demonstração
-
-| Perfil | Nome | Email |
-| --- | --- | --- |
-| Administrador | Ana Ribeiro | admin@barberflow.test |
-| Barbeiro | Carlos Azevedo | carlos@barberflow.test |
-| Barbeiro | David Leite | david@barberflow.test |
-| Barbeiro | Diogo Ferreira | df@barberflow.test |
-| Barbeiro | Gabriel Couto | gabriel@barberflow.test |
-
-**Palavra-passe destas contas:** `BarberFlow2026!`
-
-São contas de demonstração da aplicação, não caixas de correio. A conta de administrador permite explorar a gestão na apresentação do trabalho.
-
 ## Tecnologias e publicação
 
 | Camada | Tecnologia |
